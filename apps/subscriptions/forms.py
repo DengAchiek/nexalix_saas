@@ -1,4 +1,4 @@
-"""Forms for selecting plans in the active organization."""
+"""Forms for selecting a monthly paid plan."""
 from django import forms
 
 from apps.accounts.forms import BootstrapFormMixin
@@ -9,35 +9,23 @@ from .models import Subscription, SubscriptionPlan
 class PlanSelectionForm(BootstrapFormMixin, forms.Form):
     plan = forms.ModelChoiceField(queryset=SubscriptionPlan.objects.none(), label="Plan")
     billing_cycle = forms.ChoiceField(
-        choices=[
-            (Subscription.BillingCycle.TRIAL, "Free trial"),
-            (Subscription.BillingCycle.MONTHLY, "Monthly"),
-            (Subscription.BillingCycle.ANNUAL, "Annual"),
-        ],
+        choices=[(Subscription.BillingCycle.MONTHLY, "Monthly")],
         label="Billing option",
+        initial=Subscription.BillingCycle.MONTHLY,
     )
 
-    def __init__(self, *args, include_trial=True, **kwargs):
+    def __init__(self, *args, include_trial=False, is_personal=False, **kwargs):
         super().__init__(*args, **kwargs)
-        plans = SubscriptionPlan.objects.filter(is_active=True)
-        if not include_trial:
-            plans = plans.exclude(slug="free-trial")
+        plans = SubscriptionPlan.objects.filter(is_active=True).exclude(slug="free-trial")
+        if is_personal:
+            plans = plans.exclude(slug="enterprise")
         self.fields["plan"].queryset = plans
-        self.fields["billing_cycle"].choices = [
-            (Subscription.BillingCycle.MONTHLY, "Monthly"),
-            (Subscription.BillingCycle.ANNUAL, "Annual"),
-        ]
-        if include_trial:
-            self.fields["billing_cycle"].choices.insert(0, (Subscription.BillingCycle.TRIAL, "Free trial"))
         self._style_fields()
 
     def clean(self):
         cleaned_data = super().clean()
         plan = cleaned_data.get("plan")
         cycle = cleaned_data.get("billing_cycle")
-        if plan and cycle:
-            if plan.slug == "free-trial" and cycle != Subscription.BillingCycle.TRIAL:
-                self.add_error("billing_cycle", "Choose the free trial option for this plan.")
-            elif plan.slug != "free-trial" and cycle == Subscription.BillingCycle.TRIAL:
-                self.add_error("billing_cycle", "The free trial option is only available for the Free Trial plan.")
+        if plan and (plan.slug == "free-trial" or cycle != Subscription.BillingCycle.MONTHLY):
+            self.add_error("billing_cycle", "Choose an available monthly paid plan.")
         return cleaned_data

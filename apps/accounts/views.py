@@ -249,6 +249,10 @@ class PersonalWorkspaceView(LoginRequiredMixin, TemplateView):
             return super().dispatch(request, *args, **kwargs)
         if request.user.account_type != User.AccountType.PERSONAL:
             raise Http404
+        from apps.subscriptions.services import usable_personal_subscription_for
+
+        if usable_personal_subscription_for(request.user) is None:
+            return redirect("subscriptions:personal")
         return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
@@ -260,6 +264,9 @@ class PersonalWorkspaceView(LoginRequiredMixin, TemplateView):
             },
         )
         context["personal_workspace"] = workspace
+        from apps.subscriptions.services import usable_personal_subscription_for
+
+        context["subscription"] = usable_personal_subscription_for(self.request.user)
         return context
 
 

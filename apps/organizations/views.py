@@ -92,7 +92,7 @@ class OrganizationCreateView(LoginRequiredMixin, CreateView):
             assign_membership_role(membership, roles["owner"])
             self.request.session[ACTIVE_ORGANIZATION_SESSION_KEY] = str(self.object.pk)
         messages.success(self.request, "Organization created.")
-        return redirect(self.get_success_url())
+        return redirect("subscriptions:current", organization_id=self.object.pk)
 
     def get_success_url(self):
         return reverse("organizations:detail", kwargs={"pk": self.object.pk})

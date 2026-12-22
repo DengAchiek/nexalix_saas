@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import PricingView, PublicPage
+from .views import ContactView, PricingView, PublicPage
 
 app_name = "website"
 
@@ -16,7 +16,7 @@ urlpatterns = [
     path("products/business/", page("business", "products"), name="business"),
     path("products/impact/", page("impact", "products"), name="impact"),
     path("pricing/", PricingView.as_view(), name="pricing"),
-    path("contact/", page("contact", "contact"), name="contact"),
+    path("contact/", ContactView.as_view(), name="contact"),
     path("privacy/", page("privacy", ""), name="privacy"),
     path("terms/", page("terms", ""), name="terms"),
 ]

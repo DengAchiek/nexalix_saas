@@ -13,6 +13,29 @@
   </div>
 </div>
 
+{% if subscription %}
+<section class="nx-panel mb-4" aria-labelledby="personal-plan-title">
+  <div class="nx-panel-heading">
+    <div>
+      <span class="nx-panel-eyebrow">Workspace plan</span>
+      <h2 id="personal-plan-title">{{ subscription.plan.name }}</h2>
+      <p>
+        {% if subscription.status == "trialing" and subscription.trial_expires_at %}
+          Your 10-day trial ends {{ subscription.trial_expires_at|date:"j M Y, H:i" }}.
+        {% elif subscription.current_period_ends_at %}
+          Your current billing period ends {{ subscription.current_period_ends_at|date:"j M Y" }}.
+        {% endif %}
+      </p>
+    </div>
+    {% if subscription.stripe_customer_id %}
+    <form method="post" action="{% url 'subscriptions:portal_personal' %}">
+      {% csrf_token %}<button type="submit" class="btn btn-outline-primary">Manage billing</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
 <section class="nx-panel" aria-labelledby="personal-workspace-title">
   <div class="nx-panel-heading">
     <div>

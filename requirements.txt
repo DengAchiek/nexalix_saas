@@ -6,3 +6,4 @@ python-dotenv>=1.0,<2
 Pillow>=12,<14
 gunicorn>=23,<24
 whitenoise>=6.9,<7
+stripe>=16,<18

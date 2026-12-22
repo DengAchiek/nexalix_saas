@@ -1,0 +1,12 @@
+<form method="post" action="{% url 'website:contact' %}" novalidate>
+  {% csrf_token %}
+  {% for error in contact_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+  <div class="row g-3">
+    <div class="col-sm-6">{% include "components/_form_field.html" with field=contact_form.name %}</div>
+    <div class="col-sm-6">{% include "components/_form_field.html" with field=contact_form.email %}</div>
+    <div class="col-sm-6">{% include "components/_form_field.html" with field=contact_form.workspace_type %}</div>
+    <div class="col-sm-6">{% include "components/_form_field.html" with field=contact_form.organization_name %}</div>
+    <div class="col-12">{% include "components/_form_field.html" with field=contact_form.message %}</div>
+    <div class="col-12"><button class="btn btn-primary" type="submit">Send enquiry</button></div>
+  </div>
+</form>

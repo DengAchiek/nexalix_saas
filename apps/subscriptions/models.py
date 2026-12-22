@@ -46,7 +46,7 @@ class SubscriptionPlan(models.Model):
 
 
 class Subscription(models.Model):
-    """The current or most recent subscription lifecycle for one organization."""
+    """Subscription history for either a personal account or organization."""
 
     class Status(models.TextChoices):
         PENDING = "pending", "Pending billing setup"
@@ -66,6 +66,15 @@ class Subscription(models.Model):
         "organizations.Organization",
         on_delete=models.CASCADE,
         related_name="subscriptions",
+        blank=True,
+        null=True,
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="personal_subscriptions",
+        blank=True,
+        null=True,
     )
     plan = models.ForeignKey(
         SubscriptionPlan,
@@ -92,6 +101,11 @@ class Subscription(models.Model):
         choices=BillingCycle.choices,
         blank=True,
     )
+    stripe_customer_id = models.CharField(max_length=255, blank=True, null=True)
+    stripe_subscription_id = models.CharField(max_length=255, blank=True, null=True)
+    stripe_checkout_session_id = models.CharField(max_length=255, blank=True, null=True)
+    stripe_checkout_url = models.URLField(max_length=500, blank=True)
+    stripe_last_event_at = models.DateTimeField(blank=True, null=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -105,10 +119,27 @@ class Subscription(models.Model):
     class Meta:
         ordering = ["-started_at"]
         constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(organization__isnull=False, user__isnull=True)
+                    | Q(organization__isnull=True, user__isnull=False)
+                ),
+                name="subscription_has_single_owner",
+            ),
             models.UniqueConstraint(
                 fields=["organization"],
                 condition=Q(status__in=["pending", "trialing", "active", "past_due"]),
                 name="uniq_org_current_subscription",
+            ),
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=Q(user__isnull=False, status__in=["pending", "trialing", "active", "past_due"]),
+                name="uniq_user_current_subscription",
+            ),
+            models.UniqueConstraint(
+                fields=["stripe_subscription_id"],
+                condition=Q(stripe_subscription_id__isnull=False),
+                name="uniq_stripe_subscription_id",
             ),
             models.CheckConstraint(
                 condition=(Q(pending_plan__isnull=True, pending_billing_cycle="")
@@ -122,7 +153,8 @@ class Subscription(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.organization} — {self.plan} ({self.get_status_display()})"
+        owner = self.organization or self.user or "Unknown account"
+        return f"{owner} — {self.plan} ({self.get_status_display()})"
 
 
 class SubscriptionHistory(models.Model):

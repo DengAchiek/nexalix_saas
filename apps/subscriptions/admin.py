@@ -23,11 +23,15 @@ class SubscriptionHistoryInline(admin.TabularInline):
 
 @admin.register(Subscription)
 class SubscriptionAdmin(admin.ModelAdmin):
-    list_display = ("organization", "plan", "status", "billing_cycle", "started_at", "trial_expires_at")
+    list_display = ("billing_account", "plan", "status", "billing_cycle", "started_at", "trial_expires_at")
     list_filter = ("status", "billing_cycle")
-    search_fields = ("organization__name", "plan__name")
+    search_fields = ("organization__name", "user__email", "plan__name")
     readonly_fields = tuple(field.name for field in Subscription._meta.fields)
     inlines = (SubscriptionHistoryInline,)
+
+    @admin.display(description="Billing account")
+    def billing_account(self, obj):
+        return obj.organization or obj.user
 
     def has_add_permission(self, request):
         return False
@@ -43,7 +47,7 @@ class SubscriptionAdmin(admin.ModelAdmin):
 class SubscriptionHistoryAdmin(admin.ModelAdmin):
     list_display = ("subscription", "event_type", "previous_plan", "new_plan", "actor", "created_at")
     list_filter = ("event_type", "created_at")
-    search_fields = ("subscription__organization__name", "actor__email")
+    search_fields = ("subscription__organization__name", "subscription__user__email", "actor__email")
     readonly_fields = tuple(field.name for field in SubscriptionHistory._meta.fields)
 
     def has_add_permission(self, request):

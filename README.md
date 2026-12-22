@@ -23,14 +23,14 @@ JavaScript frontend framework is used.
 | Base templates, reusable components, design system | Done |
 | Public website (9 pages) | Done |
 | Organization, membership, permissions and tenant isolation | Done |
-| Subscription foundation | Done; payment integration is not live |
+| Subscription billing | Stripe Checkout and webhook activation implemented; requires Stripe keys |
 | Audit log and in-app notifications | Done: tenant-scoped append-only logs and per-user alerts |
 | Nexalix Business setup (SME profile and branches) | Done |
 | Nexalix Business customer management | Done |
 | Nexalix Business finance ledger | Done |
 | Nexalix Business invoicing and payments | Done: drafts, issued invoice PDF, balances, partial payments and finance ledger posting |
 | Nexalix Impact modules | Done: projects, activities, monitoring, beneficiaries, grants, reports, and mapped locations |
-| Subscriptions, billing, email | Foundation done; payment provider integration remains |
+| Subscriptions, billing, email | Monthly plans, 10-day trials, Stripe billing and landing page enquiries implemented |
 | Production deployment foundation | Done: Gunicorn, Docker, WhiteNoise, health endpoints, deployment guide |
 
 ## Quick start
@@ -46,6 +46,32 @@ python manage.py runserver
 ```
 
 Open http://127.0.0.1:8000/. The platform admin is at `/admin/`.
+
+## Stripe billing setup
+
+Subscription checkout uses Stripe-hosted Checkout and keeps dashboards locked
+until a signed Stripe webhook confirms a trial or paid subscription. Configure
+`STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in `.env` with Stripe test keys
+for local development. Point a Stripe webhook endpoint at
+`/billing/stripe/webhook/` and subscribe it to:
+
+- `checkout.session.completed`
+- `checkout.session.expired`
+- `customer.subscription.created`
+- `customer.subscription.updated`
+- `customer.subscription.deleted`
+
+Plan prices are monthly USD: Starter $5, Professional $10, Business $15, and
+Enterprise $20. Personal accounts can choose Starter, Professional, and
+Business; organization workspaces can choose all four plans. First-time
+subscriptions include a 10-day trial. Apply migrations after updating the app:
+
+```bash
+python manage.py migrate
+```
+
+The public contact form stores enquiries in Django admin. To also email them,
+set `NEXALIX_CONTACT_EMAIL` and configure the outgoing mail settings.
 
 Run the tests:
 

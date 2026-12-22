@@ -72,4 +72,22 @@
   </div>
 </section>
 <div class="nx-section-alt">{% include "public/_cta.html" %}</div>
+
+<section class="nx-section" id="contact">
+  <div class="container">
+    <div class="row align-items-start g-5">
+      <div class="col-lg-5">
+        <span class="nx-eyebrow nx-eyebrow-blue mb-2">Contact Nexalix</span>
+        <h2>Let’s talk about your workspace</h2>
+        <p class="text-muted">Ask a question, request a demonstration, or tell us which workspace you’re considering. Our team will follow up.</p>
+        <a class="btn btn-outline-primary" href="{% url 'website:contact' %}">More contact options</a>
+      </div>
+      <div class="col-lg-7">
+        <div class="nx-card">
+          {% include "public/_contact_form.html" %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 {% endblock %}

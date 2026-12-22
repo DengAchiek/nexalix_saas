@@ -4,23 +4,29 @@
 {% include "public/_page_hero.html" with eyebrow="Contact" title="Talk to the Nexalix team" lead="Ask a question or request a demonstration of Nexalix Business or Nexalix Impact." %}
 <section class="nx-section">
   <div class="container">
-    {% if nexalix.CONTACT_EMAIL or nexalix.CONTACT_PHONE or nexalix.CONTACT_ADDRESS %}
-    <div class="row g-4 justify-content-center">
-      {% if nexalix.CONTACT_EMAIL %}
-      <div class="col-md-4"><div class="nx-card text-center"><span class="nx-icon mx-auto mb-3"><i class="bi bi-envelope"></i></span><h2 class="h6">Email</h2><a href="mailto:{{ nexalix.CONTACT_EMAIL }}">{{ nexalix.CONTACT_EMAIL }}</a></div></div>
-      {% endif %}
-      {% if nexalix.CONTACT_PHONE %}
-      <div class="col-md-4"><div class="nx-card text-center"><span class="nx-icon mx-auto mb-3"><i class="bi bi-telephone"></i></span><h2 class="h6">Telephone</h2><a href="tel:{{ nexalix.CONTACT_PHONE }}">{{ nexalix.CONTACT_PHONE }}</a></div></div>
-      {% endif %}
-      {% if nexalix.CONTACT_ADDRESS %}
-      <div class="col-md-4"><div class="nx-card text-center"><span class="nx-icon mx-auto mb-3"><i class="bi bi-geo-alt"></i></span><h2 class="h6">Address</h2><p class="text-muted mb-0">{{ nexalix.CONTACT_ADDRESS }}</p></div></div>
-      {% endif %}
+    <div class="row g-4 align-items-start">
+      <div class="col-lg-5">
+        <div class="nx-card h-100">
+          <h2 class="h4">How can we help?</h2>
+          <p class="text-muted">Send us a note about your workspace, plans, or a product demonstration. We’ll follow up using the email you provide.</p>
+          {% if nexalix.CONTACT_EMAIL %}
+            <p class="mb-2"><i class="bi bi-envelope me-2"></i><a href="mailto:{{ nexalix.CONTACT_EMAIL }}">{{ nexalix.CONTACT_EMAIL }}</a></p>
+          {% endif %}
+          {% if nexalix.CONTACT_PHONE %}
+            <p class="mb-2"><i class="bi bi-telephone me-2"></i><a href="tel:{{ nexalix.CONTACT_PHONE }}">{{ nexalix.CONTACT_PHONE }}</a></p>
+          {% endif %}
+          {% if nexalix.CONTACT_ADDRESS %}
+            <p class="text-muted mb-0"><i class="bi bi-geo-alt me-2"></i>{{ nexalix.CONTACT_ADDRESS }}</p>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="nx-card">
+          <h2 class="h4 mb-3">Send an enquiry</h2>
+          {% include "public/_contact_form.html" %}
+        </div>
+      </div>
     </div>
-    {% else %}
-    <div class="nx-note mx-auto" style="max-width: 40rem">
-      <i class="bi bi-info-circle me-2"></i>Our contact details have not been published yet. Please check back soon.
-    </div>
-    {% endif %}
   </div>
 </section>
 {% endblock %}
