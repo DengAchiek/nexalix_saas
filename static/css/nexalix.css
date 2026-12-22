@@ -73,6 +73,7 @@ a:hover { text-decoration: underline; }
   box-shadow: 0 1px 3px rgba(16, 27, 53, .03);
 }
 .nx-public-nav .nx-brand { color: var(--nx-navy); font-size: 1.2rem; }
+.nx-public-logo img { display: block; width: 148px; height: auto; }
 .nx-public-nav .nx-brand-mark::after { border-color: #fff; }
 .nx-public-nav .nav-link { color: #465671; font-weight: 600; font-size: .95rem; border-radius: 8px; padding: .55rem .85rem !important; }
 .nx-public-nav .nav-link:hover,
@@ -86,6 +87,9 @@ a:hover { text-decoration: underline; }
 @media (max-width: 991.98px) {
   .nx-public-nav .navbar-collapse { padding-top: .5rem; }
   .nx-public-nav .dropdown-menu { box-shadow: none; }
+}
+@media (max-width: 380px) {
+  .nx-public-logo img { width: 124px; }
 }
 
 /* Hero */

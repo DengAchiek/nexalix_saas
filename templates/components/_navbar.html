@@ -1,7 +1,8 @@
+{% load static %}
 <nav class="navbar navbar-expand-lg nx-public-nav sticky-top" aria-label="Main navigation">
   <div class="container">
-    <a class="nx-brand" href="{% url 'website:home' %}">
-      <span class="nx-brand-mark" aria-hidden="true">N</span> Nexalix
+    <a class="nx-brand nx-public-logo" href="{% url 'website:home' %}">
+      <img src="{% static 'branding/nexalix-navbar.png' %}" alt="Nexalix Technology" width="148" height="45">
     </a>
     <div class="d-flex align-items-center gap-2 d-lg-none">
       {% if user.is_authenticated %}
