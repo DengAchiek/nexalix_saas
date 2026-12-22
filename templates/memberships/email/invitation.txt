@@ -1,0 +1,8 @@
+You have been invited to join {{ organization.name }} on Nexalix.
+
+Accept this invitation using the account registered with {{ invitation.email }}:
+{{ accept_url }}
+
+If you need to create a Nexalix account first, choose the {{ organization.get_organization_type_display }} workspace type during sign-up. Account workspace type is fixed when the account is created.
+
+This link expires on {{ invitation.expires_at|date:"j M Y H:i T" }}. If you were not expecting this invitation, you can ignore this email.

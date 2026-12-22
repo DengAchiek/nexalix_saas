@@ -1,0 +1,16 @@
+{% extends "base/base.html" %}
+{# Application shell for signed-in pages. Product pages set body_class to "theme-business" or "theme-impact". #}
+{% block body %}
+<div class="nx-app">
+  {% include "components/_sidebar.html" %}
+  <div class="nx-backdrop" data-nx-backdrop></div>
+  <div class="nx-main">
+    {% include "components/_topbar.html" %}
+    <main class="nx-content">
+      {% include "components/_messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% include "components/_confirm_modal.html" %}
+{% endblock %}

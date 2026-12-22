@@ -1,0 +1,10 @@
+{% extends "base/auth.html" %}
+{% block title %}Use the invited account | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-2">Use the invited account</h1>
+<p class="text-muted">This invitation is not available to the signed-in account. Sign out and use the account that received the invitation.</p>
+<form method="post" action="{% url 'accounts:logout' %}">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-primary w-100">Sign out</button>
+</form>
+{% endblock %}

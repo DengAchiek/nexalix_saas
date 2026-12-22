@@ -1,0 +1,7 @@
+{% extends "base/app.html" %}
+{% block title %}{% if budget %}Edit project budget{% else %}Add project budget{% endif %} | {{ grant.title }}{% endblock %}
+{% block body_class %}theme-impact{% endblock %}
+{% block content %}
+<div class="nx-page-header"><div><span class="small text-uppercase text-primary fw-semibold">{{ organization.name }} · {{ grant.title }}</span><h1>{% if budget %}Edit project allocation{% else %}Allocate grant budget{% endif %}</h1><p class="text-muted mb-0 mt-1">All amounts use {{ grant.currency }}.</p></div><a class="btn btn-outline-secondary" href="{% url 'impact_grants:detail' organization.pk grant.pk %}">Cancel</a></div>
+<div class="row"><div class="col-lg-8"><section class="card border-0 shadow-sm"><div class="card-body p-4"><form method="post" novalidate>{% csrf_token %}{% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}{% include "components/_form_field.html" with field=form.project %}{% include "components/_form_field.html" with field=form.category %}<div class="row"><div class="col-md-6">{% include "components/_form_field.html" with field=form.allocated_amount %}</div><div class="col-md-6">{% include "components/_form_field.html" with field=form.spent_amount %}</div></div>{% include "components/_form_field.html" with field=form.notes %}<button class="btn btn-primary" type="submit">Save budget allocation</button></form></div></section></div></div>
+{% endblock %}

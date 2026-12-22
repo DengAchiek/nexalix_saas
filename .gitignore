@@ -1,0 +1,12 @@
+.env
+*.pyc
+__pycache__/
+db.sqlite3
+/media/*
+!/media/.gitkeep
+/staticfiles/
+.venv/
+venv/
+.idea/
+.vscode/
+*.log

@@ -1,0 +1,70 @@
+{% extends "base/app.html" %}
+{% block title %}Your workspaces | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}nx-dashboard-page nx-workspace-page{% endblock %}
+{% block content %}
+<div class="nx-dashboard-heading">
+  <div>
+    <div class="nx-eyebrow nx-eyebrow-blue"><span class="nx-status-dot nx-status-dot-blue"></span>Workspace selector</div>
+    <h1>Your workspaces</h1>
+    <p>Choose an organization in your account’s workspace type.</p>
+  </div>
+  <div class="nx-dashboard-heading-actions">
+    {% if active_organization %}<div class="nx-active-workspace-pill"><span class="nx-status-dot"></span>{{ active_organization.name }}</div>{% endif %}
+    <a class="btn btn-primary" href="{% url 'organizations:create' %}">{% include "components/_lucide_icon.html" with icon_name="plus" icon_size=17 %}<span>Create organization</span></a>
+  </div>
+</div>
+
+<section class="nx-panel nx-organizations-panel" aria-labelledby="workspace-list-title">
+  <div class="nx-panel-heading nx-organizations-heading">
+    <div>
+      <span class="nx-panel-eyebrow">Organization access</span>
+      <h2 id="workspace-list-title">Select a workspace</h2>
+      <p>{{ matching_organization_count }} organization{{ matching_organization_count|pluralize }} available to your account.</p>
+    </div>
+    <div class="nx-organization-controls">
+      <form class="nx-table-search" action="{% url 'accounts:workspace' %}" method="get" role="search">
+        {% include "components/_lucide_icon.html" with icon_name="search" icon_size=16 %}
+        <input type="search" name="q" value="{{ query }}" placeholder="Search workspaces" aria-label="Search workspaces">
+      </form>
+      <a class="nx-link-button" href="{% url 'organizations:list' %}">Manage organizations{% include "components/_lucide_icon.html" with icon_name="arrow-right" icon_size=15 %}</a>
+    </div>
+  </div>
+  <div class="table-responsive nx-table-responsive">
+    <table class="table nx-dashboard-table align-middle mb-0">
+      <thead><tr><th>Organization</th><th>Product</th><th>Last updated</th><th class="text-end">Dashboard</th></tr></thead>
+      <tbody>
+        {% for organization in organizations %}
+        <tr>
+          <td>
+            <div class="nx-org-cell">
+              {% if organization.logo %}<img class="nx-org-logo" src="{{ organization.logo.url }}" alt="" width="38" height="38">
+              {% else %}<span class="nx-org-logo nx-org-logo-initial">{{ organization.name|first|upper }}</span>{% endif %}
+              <div class="nx-org-name-wrap">
+                <a class="nx-org-name" href="{% url 'organizations:detail' organization.pk %}">{{ organization.name }}</a>
+                <span class="nx-org-meta">{% if active_organization.pk == organization.pk %}Current workspace{% else %}{{ organization.country|default:"Active workspace" }}{% endif %}</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="nx-product-badge {% if organization.organization_type == 'sme' %}nx-product-business{% else %}nx-product-impact{% endif %}"><span></span>{{ organization.get_organization_type_display }}</span></td>
+          <td><span class="nx-table-strong">{{ organization.updated_at|date:"M j, Y" }}</span></td>
+          <td class="text-end">
+            {% if organization.can_open_dashboard %}
+              <a class="btn btn-sm btn-primary" href="{% url 'accounts:organization_dashboard' organization.pk %}">{{ organization.dashboard_label }}{% include "components/_lucide_icon.html" with icon_name="arrow-right" icon_size=15 %}</a>
+            {% else %}<span class="nx-table-muted">Dashboard access required</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4"><div class="nx-table-empty">
+          {% if query %}<strong>No workspaces match “{{ query }}”</strong><span>Try another organization name.</span>
+          {% else %}<strong>No organizations yet</strong><span>Create an organization of your account type or accept a matching invitation.</span><a class="btn btn-primary btn-sm" href="{% url 'organizations:create' %}">{% include "components/_lucide_icon.html" with icon_name="plus" icon_size=16 %}Create organization</a>{% endif %}
+        </div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="nx-panel-footer">
+    <span>Workspace data is scoped to your active membership.</span>
+    <a class="nx-link-button" href="{% url 'accounts:profile' %}">Account settings{% include "components/_lucide_icon.html" with icon_name="arrow-right" icon_size=15 %}</a>
+  </div>
+</section>
+{% endblock %}

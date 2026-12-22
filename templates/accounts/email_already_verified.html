@@ -1,0 +1,7 @@
+{% extends "base/auth.html" %}
+{% block title %}Email already verified | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-2">Email already verified</h1>
+<p class="text-muted">This email address has already been verified.</p>
+<a class="btn btn-primary w-100" href="{% url 'accounts:login' %}">Sign in</a>
+{% endblock %}

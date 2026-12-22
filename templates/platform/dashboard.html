@@ -1,0 +1,43 @@
+{% extends "base/app.html" %}
+{% block title %}Platform dashboard | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}nx-dashboard-page nx-platform-dashboard{% endblock %}
+{% block content %}
+<div class="nx-dashboard-heading">
+  <div>
+    <div class="nx-eyebrow nx-eyebrow-blue"><span class="nx-status-dot nx-status-dot-blue"></span>Nexalix platform</div>
+    <h1>Platform administration</h1>
+    <p>Global account and tenant health. This view is restricted to platform staff.</p>
+  </div>
+  <div class="nx-dashboard-heading-actions"><a class="btn btn-outline-primary" href="{% url 'admin:index' %}">{% include "components/_lucide_icon.html" with icon_name="settings" icon_size=17 %}<span>Open Django admin</span></a></div>
+</div>
+
+<section class="nx-kpi-grid" aria-label="Platform metrics">
+  <article class="nx-kpi-card"><div class="nx-kpi-top"><span class="nx-kpi-icon nx-kpi-icon-blue">{% include "components/_lucide_icon.html" with icon_name="organizations" icon_size=19 %}</span><span class="nx-kpi-context">All tenants</span></div><div class="nx-kpi-value">{{ organization_count }}</div><div class="nx-kpi-label">Organizations</div><div class="nx-kpi-foot">Across Nexalix products</div></article>
+  <article class="nx-kpi-card"><div class="nx-kpi-top"><span class="nx-kpi-icon nx-kpi-icon-green">{% include "components/_lucide_icon.html" with icon_name="activity" icon_size=19 %}</span><span class="nx-kpi-context">Operational</span></div><div class="nx-kpi-value">{{ active_organization_count }}</div><div class="nx-kpi-label">Active organizations</div><div class="nx-kpi-foot">Not restricted to the current tenant</div></article>
+  <article class="nx-kpi-card"><div class="nx-kpi-top"><span class="nx-kpi-icon nx-kpi-icon-purple">{% include "components/_lucide_icon.html" with icon_name="users" icon_size=19 %}</span><span class="nx-kpi-context">Accounts</span></div><div class="nx-kpi-value">{{ active_user_count }}</div><div class="nx-kpi-label">Active users</div><div class="nx-kpi-foot">Registered platform accounts</div></article>
+  <article class="nx-kpi-card"><div class="nx-kpi-top"><span class="nx-kpi-icon nx-kpi-icon-amber">{% include "components/_lucide_icon.html" with icon_name="subscription" icon_size=19 %}</span><span class="nx-kpi-context">{{ trial_count }} trialing</span></div><div class="nx-kpi-value">{{ current_subscription_count }}</div><div class="nx-kpi-label">Current subscriptions</div><div class="nx-kpi-foot">Pending, trialing, active or past due</div></article>
+</section>
+
+<section class="nx-panel nx-organizations-panel">
+  <div class="nx-panel-heading nx-organizations-heading">
+    <div><span class="nx-panel-eyebrow">Platform operations</span><h2>Recently created organizations</h2><p>Global tenant records visible to platform staff.</p></div>
+    {% if perms.organizations.view_organization %}<div class="nx-organization-controls"><a class="nx-link-button" href="{% url 'admin:organizations_organization_changelist' %}">Manage tenants{% include "components/_lucide_icon.html" with icon_name="arrow-right" icon_size=15 %}</a></div>{% endif %}
+  </div>
+  <div class="table-responsive nx-table-responsive"><table class="table nx-dashboard-table align-middle mb-0"><thead><tr><th>Organization</th><th>Product</th><th>Status</th><th>Created by</th><th>Created</th></tr></thead><tbody>
+    {% for organization in recent_organizations %}<tr><td><div class="nx-org-cell">{% if organization.logo %}<img class="nx-org-logo" src="{{ organization.logo.url }}" alt="" width="38" height="38">{% else %}<span class="nx-org-logo nx-org-logo-initial">{{ organization.name|first|upper }}</span>{% endif %}<div class="nx-org-name-wrap"><span class="nx-org-name">{{ organization.name }}</span></div></div></td><td><span class="nx-product-badge {% if organization.organization_type == 'sme' %}nx-product-business{% else %}nx-product-impact{% endif %}"><span></span>{{ organization.get_organization_type_display }}</span></td><td>{{ organization.get_status_display }}</td><td>{{ organization.created_by.display_name|default:organization.created_by.email }}</td><td>{{ organization.created_at|date:"M j, Y" }}</td></tr>
+    {% empty %}<tr><td colspan="5"><div class="nx-table-empty"><strong>No organizations yet</strong><span>New tenant registrations will appear here.</span></div></td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+<div class="nx-dashboard-grid nx-dashboard-grid-bottom">
+  <section class="nx-panel nx-quick-actions-panel"><div class="nx-panel-heading nx-panel-heading-tight"><div><span class="nx-panel-eyebrow">Administration</span><h2>Platform tools</h2></div></div>
+    <div class="nx-quick-actions">
+      {% if perms.organizations.view_organization %}<a class="nx-quick-action" href="{% url 'admin:organizations_organization_changelist' %}"><span class="nx-quick-icon">{% include "components/_lucide_icon.html" with icon_name="organizations" icon_size=18 %}</span><span><strong>Organizations</strong><small>Review and manage tenants</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-right" icon_size=16 icon_class="nx-quick-arrow" %}</a>{% endif %}
+      {% if perms.accounts.view_user %}<a class="nx-quick-action" href="{% url 'admin:accounts_user_changelist' %}"><span class="nx-quick-icon nx-quick-icon-purple">{% include "components/_lucide_icon.html" with icon_name="users" icon_size=18 %}</span><span><strong>User accounts</strong><small>Platform account administration</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-right" icon_size=16 icon_class="nx-quick-arrow" %}</a>{% endif %}
+      {% if perms.subscriptions.view_subscriptionplan %}<a class="nx-quick-action" href="{% url 'admin:subscriptions_subscriptionplan_changelist' %}"><span class="nx-quick-icon nx-quick-icon-green">{% include "components/_lucide_icon.html" with icon_name="plans" icon_size=18 %}</span><span><strong>Plans and packages</strong><small>Manage the product catalog</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-right" icon_size=16 icon_class="nx-quick-arrow" %}</a>{% endif %}
+      <a class="nx-quick-action" href="{% url 'admin:index' %}"><span class="nx-quick-icon nx-quick-icon-amber">{% include "components/_lucide_icon.html" with icon_name="settings" icon_size=18 %}</span><span><strong>Django admin</strong><small>Open registered admin tools for your account</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-right" icon_size=16 icon_class="nx-quick-arrow" %}</a>
+    </div>
+  </section>
+  <section class="nx-security-panel nx-panel"><span class="nx-security-illustration">{% include "components/_lucide_icon.html" with icon_name="security" icon_size=25 %}</span><div><span class="nx-panel-eyebrow">Access boundary</span><h2>Platform-wide data</h2><p>This overview aggregates records across tenants and is available only to users with platform staff access.</p></div></section>
+</div>
+{% endblock %}

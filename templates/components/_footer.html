@@ -1,0 +1,29 @@
+<footer class="nx-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <a class="nx-brand text-white fs-5 mb-3" href="{% url 'website:home' %}">
+          <span class="nx-brand-mark">N</span> {{ nexalix.COMPANY_NAME }}
+        </a>
+        <p class="mb-0" style="max-width: 24rem">{{ nexalix.TAGLINE }}</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Products</h6>
+        <a href="{% url 'website:business' %}">Nexalix Business</a>
+        <a href="{% url 'website:impact' %}">Nexalix Impact</a>
+        <a href="{% url 'website:pricing' %}">Pricing</a>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Company</h6>
+        <a href="{% url 'website:about' %}">About</a>
+        <a href="{% url 'website:contact' %}">Contact</a>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h6>Legal</h6>
+        <a href="{% url 'website:privacy' %}">Privacy Policy</a>
+        <a href="{% url 'website:terms' %}">Terms and Conditions</a>
+      </div>
+    </div>
+    <div class="nx-footer-bottom">&copy; {% now "Y" %} {{ nexalix.COMPANY_NAME }}. All rights reserved.</div>
+  </div>
+</footer>

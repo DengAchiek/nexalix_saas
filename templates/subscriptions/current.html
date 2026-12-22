@@ -1,0 +1,131 @@
+{% extends "base/app.html" %}
+{% block title %}Subscription | {{ organization.name }} | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}theme-business{% endblock %}
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1>Subscription</h1>
+    <p class="text-muted mb-0 mt-1">Plan and billing status for {{ organization.name }}.</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'organizations:detail' organization.pk %}">Back to organization</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="card border-0 shadow-sm mb-4" id="billing-summary">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-3">Current subscription</h2>
+        {% if subscription %}
+          <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+            <div>
+              <h3 class="h4 mb-1">{{ subscription.plan.name }}</h3>
+              <p class="text-muted mb-2">{{ subscription.plan.description|default:"Plan description has not been configured." }}</p>
+              <span class="badge {% if subscription.status == 'active' %}text-bg-success{% elif subscription.status == 'trialing' %}text-bg-primary{% elif subscription.status == 'pending' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ subscription.get_status_display }}</span>
+              <span class="badge text-bg-light">{{ subscription.get_billing_cycle_display }}</span>
+            </div>
+            {% if subscription.status == "trialing" and subscription.trial_expires_at %}
+              <div class="text-muted small">Trial ends {{ subscription.trial_expires_at|date:"j M Y, H:i" }}</div>
+            {% elif subscription.current_period_ends_at %}
+              <div class="text-muted small">Current period ends {{ subscription.current_period_ends_at|date:"j M Y" }}</div>
+            {% endif %}
+          </div>
+          {% if subscription.status == "pending" %}
+            <div class="alert alert-info mt-3 mb-0" role="status">This plan selection is recorded and awaits payment setup. No payment has been taken and paid features are not active.</div>
+          {% endif %}
+          {% if subscription.pending_plan %}
+            <div class="alert alert-secondary mt-3 mb-0" role="status">Requested change: {{ subscription.pending_plan.name }} ({{ subscription.get_pending_billing_cycle_display }}). It will take effect after billing is connected.</div>
+          {% endif %}
+          {% if subscription.plan.features %}
+            <hr>
+            <h3 class="h6">Included features</h3>
+            <ul class="mb-0">
+              {% for feature in subscription.plan.features %}<li>{{ feature }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+          <div class="row g-3 mt-2">
+            <div class="col-sm-6"><div class="p-3 bg-light rounded"><span class="small text-muted d-block">User limit</span><strong>{% if subscription.plan.user_limit %}{{ subscription.plan.user_limit }}{% elif subscription.plan.user_limit == 0 %}0{% else %}Not configured{% endif %}</strong></div></div>
+            <div class="col-sm-6"><div class="p-3 bg-light rounded"><span class="small text-muted d-block">Storage limit</span><strong>{% if subscription.plan.storage_limit_mb %}{{ subscription.plan.storage_limit_mb }} MB{% elif subscription.plan.storage_limit_mb == 0 %}0 MB{% else %}Not configured{% endif %}</strong></div></div>
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No subscription has been assigned to this organization.</p>
+        {% endif %}
+      </div>
+    </section>
+
+    {% if can_manage_subscription %}
+      {% if not has_current_subscription %}
+      <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h2 class="h5">Choose a plan</h2>
+          <p class="small text-muted">Trial length and prices are managed in the plan catalog. Paid selections stay pending until a payment provider confirms activation.</p>
+          <form method="post" action="{% url 'subscriptions:start' organization.pk %}" novalidate>
+            {% csrf_token %}
+            {% for error in start_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+            {% include "components/_form_field.html" with field=start_form.plan %}
+            {% include "components/_form_field.html" with field=start_form.billing_cycle %}
+            <button type="submit" class="btn btn-primary">Save plan selection</button>
+          </form>
+        </div>
+      </section>
+      {% else %}
+      <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h2 class="h5">Request a plan change</h2>
+          <p class="small text-muted">Your current plan stays in place while a change is recorded for future billing setup.</p>
+          <form method="post" action="{% url 'subscriptions:change_request' organization.pk %}" novalidate>
+            {% csrf_token %}
+            {% for error in change_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+            {% include "components/_form_field.html" with field=change_form.plan %}
+            {% include "components/_form_field.html" with field=change_form.billing_cycle %}
+            <button type="submit" class="btn btn-outline-primary">Record plan change</button>
+          </form>
+        </div>
+      </section>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    <section class="card border-0 shadow-sm" id="available-plans">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-3">Available plans</h2>
+        {% for plan in plans %}
+          <div class="{% if not forloop.last %}border-bottom pb-3 mb-3{% endif %}">
+            <h3 class="h6 mb-1">{{ plan.name }}</h3>
+            {% if plan.description %}<p class="small text-muted mb-2">{{ plan.description }}</p>{% endif %}
+            <p class="small mb-1">Monthly: {% if plan.monthly_price != None and plan.currency_code %}{{ plan.currency_code }} {{ plan.monthly_price }}{% else %}Contact us{% endif %}</p>
+            <p class="small mb-1">Annual: {% if plan.annual_price != None and plan.currency_code %}{{ plan.currency_code }} {{ plan.annual_price }}{% else %}Contact us{% endif %}</p>
+            {% if plan.user_limit != None %}<p class="small mb-0">Up to {{ plan.user_limit }} users</p>{% endif %}
+          </div>
+        {% empty %}
+          <p class="text-muted mb-0">No active plans are configured.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<section class="card border-0 shadow-sm mt-4">
+  <div class="card-body p-4">
+    <h2 class="h5 mb-3">Subscription history</h2>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Activity</th><th>Plan</th><th>Status</th><th>By</th><th>Date</th></tr></thead>
+        <tbody>
+          {% for event in history %}
+            <tr>
+              <td>{{ event.get_event_type_display }}</td>
+              <td>{% if event.new_plan %}{{ event.new_plan.name }}{% else %}—{% endif %}</td>
+              <td>{% if event.new_status %}{{ event.get_new_status_display }}{% else %}—{% endif %}</td>
+              <td>{% if event.actor %}{{ event.actor.display_name }}{% else %}System{% endif %}</td>
+              <td>{{ event.created_at|date:"j M Y, H:i" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td class="text-muted" colspan="5">No subscription history yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

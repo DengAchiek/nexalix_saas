@@ -1,0 +1,60 @@
+<header class="nx-topbar">
+  <button class="nx-mobile-toggle" type="button" data-nx-sidebar-toggle aria-controls="nxSidebar" aria-expanded="false" aria-label="Open navigation">
+    {% include "components/_lucide_icon.html" with icon_name="menu" icon_size=20 %}
+  </button>
+  <button class="nx-topbar-collapse" type="button" data-nx-collapse-toggle aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
+    {% include "components/_lucide_icon.html" with icon_name="panel" icon_size=18 %}
+  </button>
+  {% if user.account_type != 'personal' %}<form class="nx-global-search" action="{% url 'accounts:workspace' %}" method="get" role="search">
+    {% include "components/_lucide_icon.html" with icon_name="search" icon_size=17 %}
+    <input type="search" name="q" value="{% if request.resolver_match.namespace == 'accounts' and request.GET.q %}{{ request.GET.q }}{% endif %}" placeholder="Search organizations…" aria-label="Search organizations" data-nx-global-search>
+    <kbd>⌘ K</kbd>
+  </form>{% endif %}
+  <div class="nx-topbar-actions ms-auto">
+    {% if available_organizations %}
+    <div class="dropdown">
+      <button class="nx-tenant-switcher" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Switch organization">
+        <span class="nx-tenant-switcher-icon">{% include "components/_lucide_icon.html" with icon_name="organizations" icon_size=17 %}</span>
+        <span class="nx-tenant-switcher-label">{{ active_organization.name|default:"Select organization" }}</span>
+        {% include "components/_lucide_icon.html" with icon_name="chevron-down" icon_size=15 icon_class="nx-tenant-switcher-chevron" %}
+      </button>
+      <div class="dropdown-menu dropdown-menu-end nx-dropdown-menu">
+        <div class="nx-dropdown-heading">Switch workspace</div>
+        {% for organization in available_organizations %}
+        <form method="post" action="{% url 'memberships:switch_organization' %}">
+          {% csrf_token %}<input type="hidden" name="organization_id" value="{{ organization.pk }}"><input type="hidden" name="next" value="{% url 'accounts:workspace' %}">
+          <button type="submit" class="dropdown-item nx-org-option {% if active_organization.pk == organization.pk %}selected{% endif %}"><span class="nx-org-option-mark">{{ organization.name|first|upper }}</span><span class="text-truncate">{{ organization.name }}</span>{% if active_organization.pk == organization.pk %}{% include "components/_lucide_icon.html" with icon_name="check" icon_size=15 icon_class="ms-auto" %}{% endif %}</button>
+        </form>
+        {% endfor %}
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item nx-org-option" href="{% url 'organizations:list' %}">{% include "components/_lucide_icon.html" with icon_name="organizations" icon_size=16 %}Manage organizations</a>
+      </div>
+    </div>
+    {% endif %}
+    <div class="dropdown">
+      <button class="nx-notification-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+        {% include "components/_lucide_icon.html" with icon_name="notifications" icon_size=19 %}
+        {% if unread_notification_count %}<span class="nx-notification-badge" aria-label="{{ unread_notification_count }} unread">{{ unread_notification_count|default_if_none:0 }}</span>{% endif %}
+      </button>
+      <div class="dropdown-menu dropdown-menu-end nx-dropdown-menu nx-notification-menu">
+        <div class="nx-dropdown-heading d-flex justify-content-between align-items-center"><span>Notifications{% if unread_notification_count %} · {{ unread_notification_count }} unread{% endif %}</span>{% if unread_notification_count %}<form method="post" action="{% url 'notifications:mark_all_read' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-link btn-sm p-0" type="submit">Mark all read</button></form>{% endif %}</div>
+        {% for notification in notification_items %}<div class="nx-notification-item {% if notification.is_unread %}unread{% endif %}"><div class="nx-notification-item-main">{% if notification.link %}<a href="{{ notification.link }}" class="nx-notification-item-title">{{ notification.title }}</a>{% else %}<strong class="nx-notification-item-title">{{ notification.title }}</strong>{% endif %}<span class="nx-notification-item-copy">{{ notification.body|default:notification.organization.name|default:"Nexalix workspace update" }}</span><small>{{ notification.created_at|timesince }} ago{% if notification.organization %} · {{ notification.organization.name }}{% endif %}</small></div>{% if notification.is_unread %}<form method="post" action="{% url 'notifications:mark_read' notification.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="nx-notification-read" type="submit" aria-label="Mark {{ notification.title }} as read">Mark read</button></form>{% endif %}</div>{% empty %}<div class="nx-notification-empty"><span class="nx-notification-empty-icon">{% include "components/_lucide_icon.html" with icon_name="notifications" icon_size=20 %}</span><strong>You’re all caught up</strong><span>Workspace updates will appear here.</span></div>{% endfor %}
+        <div class="dropdown-divider"></div><a class="dropdown-item small text-center" href="{% url 'notifications:inbox' %}">Open notification inbox</a>
+      </div>
+    </div>
+    <div class="dropdown">
+      <button class="nx-user-menu" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="nx-avatar">{{ user.display_name|first }}</span><span class="nx-user-menu-copy"><strong>{{ user.display_name }}</strong><small>{{ user.email }}</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-down" icon_size=15 icon_class="nx-user-chevron" %}
+      </button>
+      <div class="dropdown-menu dropdown-menu-end nx-dropdown-menu nx-user-dropdown">
+        <div class="nx-user-dropdown-head"><span class="nx-avatar nx-avatar-large">{{ user.display_name|first }}</span><div><strong>{{ user.display_name }}</strong><small>{{ user.email }}</small></div></div>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="{% url 'accounts:profile' %}">{% include "components/_lucide_icon.html" with icon_name="user" icon_size=17 %}My profile</a>
+        <a class="dropdown-item" href="{% url 'accounts:password_change' %}">{% include "components/_lucide_icon.html" with icon_name="security" icon_size=17 %}Security</a>
+        {% if user.is_staff %}<a class="dropdown-item" href="{% url 'admin:index' %}">{% include "components/_lucide_icon.html" with icon_name="settings" icon_size=17 %}Platform administration</a>{% endif %}
+        <div class="dropdown-divider"></div>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="dropdown-item text-danger">{% include "components/_lucide_icon.html" with icon_name="external" icon_size=17 %}Sign out</button></form>
+      </div>
+    </div>
+  </div>
+</header>

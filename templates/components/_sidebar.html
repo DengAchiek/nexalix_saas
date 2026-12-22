@@ -1,0 +1,103 @@
+<aside class="nx-sidebar" id="nxSidebar" data-nx-sidebar aria-label="Application navigation">
+  <div class="nx-sidebar-head">
+    <a class="nx-brand text-white" href="{% url 'accounts:workspace' %}" aria-label="Nexalix workspaces">
+      <span class="nx-brand-mark">N</span><span class="nx-brand-copy"><span class="nx-brand-name">Nexalix</span><span class="nx-brand-caption">WORKSPACE</span></span>
+    </a>
+  </div>
+  {% if user.account_type == 'personal' %}
+    <div class="nx-sidebar-tenant" title="Personal workspace"><span class="nx-tenant-mark">{{ user.display_name|first|upper }}</span><span class="nx-tenant-copy"><strong>Personal workspace</strong><small>{{ user.display_name }}</small></span></div>
+  {% elif active_organization %}
+    <div class="nx-sidebar-tenant" title="{{ active_organization.name }}"><span class="nx-tenant-mark">{{ active_organization.name|first|upper }}</span><span class="nx-tenant-copy"><strong>{{ active_organization.name }}</strong><small>{{ active_organization.get_organization_type_display }}</small></span></div>
+  {% else %}
+    <a class="nx-sidebar-tenant nx-sidebar-tenant-empty" href="{% url 'accounts:workspace' %}"><span class="nx-tenant-mark">{% include "components/_lucide_icon.html" with icon_name="organizations" icon_size=16 %}</span><span class="nx-tenant-copy"><strong>Select workspace</strong><small>Your organizations</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-down" icon_size=15 icon_class="nx-tenant-chevron" %}</a>
+  {% endif %}
+
+  <nav class="nx-sidebar-nav" aria-label="Primary">
+    {% if user.account_type == 'personal' %}
+    <div class="nx-sidebar-label">Personal</div>
+    <a class="nx-sidebar-link {% if request.resolver_match.view_name == 'accounts:personal_workspace' %}active{% endif %}" href="{% url 'accounts:personal_workspace' %}" title="Personal workspace">
+      {% include "components/_lucide_icon.html" with icon_name="user" %}<span class="nx-nav-label">Personal workspace</span>
+    </a>
+    {% else %}
+    <div class="nx-sidebar-label">Organizations</div>
+    <a class="nx-sidebar-link {% if request.resolver_match.view_name == 'accounts:workspace' or request.resolver_match.namespace == 'organizations' %}active{% endif %}" href="{% url 'accounts:workspace' %}" title="Your organizations">
+      {% include "components/_lucide_icon.html" with icon_name="organizations" %}<span class="nx-nav-label">Your organizations</span>
+    </a>
+    {% endif %}
+    {% if active_organization and active_organization.organization_type == 'sme' and nav_access.business_dashboard %}
+    <a class="nx-sidebar-link {% if request.resolver_match.namespace == 'business_dashboard' %}active{% endif %}" href="{% url 'business_dashboard:home' active_organization.pk %}" title="SME dashboard">
+      {% include "components/_lucide_icon.html" with icon_name="overview" %}<span class="nx-nav-label">SME dashboard</span>
+    </a>
+    {% elif active_organization and active_organization.organization_type == 'ngo' and nav_access.impact_dashboard %}
+    <a class="nx-sidebar-link {% if request.resolver_match.namespace == 'impact_dashboard' %}active{% endif %}" href="{% url 'impact_dashboard:home' active_organization.pk %}" title="NGO dashboard">
+      {% include "components/_lucide_icon.html" with icon_name="overview" %}<span class="nx-nav-label">NGO dashboard</span>
+    </a>
+    {% endif %}
+
+    {% if active_organization %}
+    <div class="nx-sidebar-label">Organization</div>
+    {% if nav_access.team %}
+    <a class="nx-sidebar-link {% if request.resolver_match.namespace == 'memberships' and request.resolver_match.url_name == 'team' %}active{% endif %}" href="{% url 'memberships:team' active_organization.pk %}" title="Users and teams">
+      {% include "components/_lucide_icon.html" with icon_name="users" %}<span class="nx-nav-label">Users &amp; Teams</span>
+    </a>
+    {% endif %}
+    {% if nav_access.settings %}
+    <a class="nx-sidebar-link {% if request.resolver_match.view_name == 'organizations:update' %}active{% endif %}" href="{% url 'organizations:update' active_organization.pk %}" title="Organization settings">
+      {% include "components/_lucide_icon.html" with icon_name="settings" %}<span class="nx-nav-label">Organization settings</span>
+    </a>
+    {% endif %}
+    {% if nav_access.audit %}<a class="nx-sidebar-link {% if request.resolver_match.namespace == 'audit' %}active{% endif %}" href="{% url 'audit:list' active_organization.pk %}" title="Activity logs">{% include "components/_lucide_icon.html" with icon_name="activity" %}<span class="nx-nav-label">Activity logs</span></a>{% endif %}
+    {% endif %}
+
+    {% if active_organization and active_organization.organization_type == 'sme' %}
+    <div class="nx-sidebar-label">Business</div>
+    {% if nav_access.business_customers %}<a class="nx-sidebar-link {% if request.resolver_match.namespace == 'business_customers' %}active{% endif %}" href="{% url 'business_customers:list' active_organization.pk %}" title="Customers">{% include "components/_lucide_icon.html" with icon_name="users" %}<span class="nx-nav-label">Customers</span></a>{% endif %}
+    {% if nav_access.business_suppliers %}<a class="nx-sidebar-link {% if request.resolver_match.namespace == 'business_suppliers' %}active{% endif %}" href="{% url 'business_suppliers:list' active_organization.pk %}" title="Suppliers">{% include "components/_lucide_icon.html" with icon_name="organizations" %}<span class="nx-nav-label">Suppliers</span></a>{% endif %}
+    {% if nav_access.business_suppliers %}<a class="nx-sidebar-link {% if request.resolver_match.view_name == 'business_suppliers:purchase_orders' or request.resolver_match.view_name == 'business_suppliers:purchase_order_create' or request.resolver_match.view_name == 'business_suppliers:purchase_order_detail' or request.resolver_match.view_name == 'business_suppliers:purchase_order_update' or request.resolver_match.view_name == 'business_suppliers:purchase_order_item_create' or request.resolver_match.view_name == 'business_suppliers:purchase_order_item_update' or request.resolver_match.view_name == 'business_suppliers:purchase_order_issue' or request.resolver_match.view_name == 'business_suppliers:purchase_order_cancel' or request.resolver_match.view_name == 'business_suppliers:purchase_order_receive' %}active{% endif %}" href="{% url 'business_suppliers:purchase_orders' active_organization.pk %}" title="Purchase orders">{% include "components/_lucide_icon.html" with icon_name="inventory" %}<span class="nx-nav-label">Purchase orders</span></a>{% endif %}
+    {% if nav_access.business_inventory %}<a class="nx-sidebar-link {% if request.resolver_match.namespace == 'business_inventory' %}active{% endif %}" href="{% url 'business_inventory:list' active_organization.pk %}" title="Inventory">{% include "components/_lucide_icon.html" with icon_name="inventory" %}<span class="nx-nav-label">Inventory</span></a>{% endif %}
+    {% if nav_access.business_invoicing %}<a class="nx-sidebar-link {% if request.resolver_match.namespace == 'business_invoicing' %}active{% endif %}" href="{% url 'business_invoicing:list' active_organization.pk %}" title="Invoices and payments">{% include "components/_lucide_icon.html" with icon_name="billing" %}<span class="nx-nav-label">Invoices</span></a>{% endif %}
+    {% if nav_access.business_finance %}<a class="nx-sidebar-link {% if request.resolver_match.namespace == 'business_finance' %}active{% endif %}" href="{% url 'business_finance:list' active_organization.pk %}" title="Finance">{% include "components/_lucide_icon.html" with icon_name="analytics" %}<span class="nx-nav-label">Finance</span></a>{% endif %}
+    {% if nav_access.business_analytics %}<a class="nx-sidebar-link {% if request.resolver_match.namespace == 'business_analytics' %}active{% endif %}" href="{% url 'business_analytics:home' active_organization.pk %}" title="Business analytics">{% include "components/_lucide_icon.html" with icon_name="analytics" %}<span class="nx-nav-label">Business analytics</span></a>{% endif %}
+    {% elif active_organization and active_organization.organization_type == 'ngo' %}
+    <div class="nx-sidebar-label">Impact programs</div>
+    {% if nav_access.impact_projects %}<a class="nx-sidebar-link {% if request.resolver_match.namespace == 'impact_projects' %}active{% endif %}" href="{% url 'impact_projects:list' active_organization.pk %}" title="Projects">{% include "components/_lucide_icon.html" with icon_name="activity" %}<span class="nx-nav-label">Projects</span></a>{% endif %}
+    {% if nav_access.impact_activities %}<a class="nx-sidebar-link {% if request.resolver_match.namespace == 'impact_activities' %}active{% endif %}" href="{% url 'impact_activities:list' active_organization.pk %}" title="Activities">{% include "components/_lucide_icon.html" with icon_name="calendar" %}<span class="nx-nav-label">Activities</span></a>{% endif %}
+    {% if nav_access.impact_monitoring %}<a class="nx-sidebar-link {% if request.resolver_match.namespace == 'impact_monitoring' %}active{% endif %}" href="{% url 'impact_monitoring:indicator_list' active_organization.pk %}" title="Monitoring and evaluation">{% include "components/_lucide_icon.html" with icon_name="analytics" %}<span class="nx-nav-label">Monitoring &amp; Evaluation</span></a>{% endif %}
+    {% if nav_access.impact_beneficiaries %}<a class="nx-sidebar-link {% if request.resolver_match.namespace == 'impact_beneficiaries' %}active{% endif %}" href="{% url 'impact_beneficiaries:list' active_organization.pk %}" title="Beneficiaries">{% include "components/_lucide_icon.html" with icon_name="users" %}<span class="nx-nav-label">Beneficiaries</span></a>{% endif %}
+    {% if nav_access.impact_grants %}<a class="nx-sidebar-link {% if request.resolver_match.namespace == 'impact_grants' %}active{% endif %}" href="{% url 'impact_grants:list' active_organization.pk %}" title="Grants and donors">{% include "components/_lucide_icon.html" with icon_name="billing" %}<span class="nx-nav-label">Grants &amp; Donors</span></a>{% endif %}
+    {% if nav_access.impact_reporting %}<a class="nx-sidebar-link {% if request.resolver_match.namespace == 'impact_reporting' %}active{% endif %}" href="{% url 'impact_reporting:list' active_organization.pk %}" title="Programme reports">{% include "components/_lucide_icon.html" with icon_name="analytics" %}<span class="nx-nav-label">Programme reports</span></a>{% endif %}
+    {% if nav_access.impact_gis %}<a class="nx-sidebar-link {% if request.resolver_match.namespace == 'impact_gis' %}active{% endif %}" href="{% url 'impact_gis:list' active_organization.pk %}" title="Programme locations">{% include "components/_lucide_icon.html" with icon_name="map" %}<span class="nx-nav-label">Programme locations</span></a>{% endif %}
+    {% for label in impact_sidebar_modules %}<span class="nx-sidebar-link nx-sidebar-link-disabled" aria-disabled="true" title="{{ label }} · Not available yet">{% include "components/_lucide_icon.html" with icon_name="activity" %}<span class="nx-nav-label">{{ label }}</span><small class="nx-nav-soon">Soon</small></span>{% endfor %}
+    {% endif %}
+
+    {% if active_organization and nav_access.subscription %}
+    <div class="nx-sidebar-label">Plan and billing</div>
+    <a class="nx-sidebar-link {% if request.resolver_match.namespace == 'subscriptions' %}active{% endif %}" href="{% url 'subscriptions:current' active_organization.pk %}" title="Subscription and billing">
+      {% include "components/_lucide_icon.html" with icon_name="subscription" %}<span class="nx-nav-label">Subscription &amp; Billing</span>
+    </a>
+    {% endif %}
+
+    <div class="nx-sidebar-label">Account</div>
+    <a class="nx-sidebar-link {% if request.resolver_match.url_name == 'password_change' %}active{% endif %}" href="{% url 'accounts:password_change' %}" title="Security">
+      {% include "components/_lucide_icon.html" with icon_name="security" %}<span class="nx-nav-label">Security</span>
+    </a>
+    <a class="nx-sidebar-link {% if request.resolver_match.view_name == 'accounts:profile' %}active{% endif %}" href="{% url 'accounts:profile' %}" title="My profile">
+      {% include "components/_lucide_icon.html" with icon_name="user" %}<span class="nx-nav-label">My profile</span>
+    </a>
+    <a class="nx-sidebar-link" href="{% url 'website:contact' %}" title="Support">
+      {% include "components/_lucide_icon.html" with icon_name="support" %}<span class="nx-nav-label">Support</span>
+    </a>
+    <a class="nx-sidebar-link {% if request.resolver_match.namespace == 'notifications' %}active{% endif %}" href="{% url 'notifications:inbox' %}" title="Notifications">{% include "components/_lucide_icon.html" with icon_name="notifications" %}<span class="nx-nav-label">Notifications</span>{% if unread_notification_count %}<span class="nx-nav-soon">{{ unread_notification_count }}</span>{% endif %}</a>
+
+    {% if user.is_staff %}
+    <div class="nx-sidebar-label">Platform administration</div>
+    <a class="nx-sidebar-link {% if request.resolver_match.view_name == 'accounts:platform_dashboard' %}active{% endif %}" href="{% url 'accounts:platform_dashboard' %}" title="Platform dashboard">
+      {% include "components/_lucide_icon.html" with icon_name="analytics" %}<span class="nx-nav-label">Platform dashboard</span>
+    </a>
+    <a class="nx-sidebar-link {% if request.resolver_match.namespace == 'admin' %}active{% endif %}" href="{% url 'admin:index' %}" title="Django admin">
+      {% include "components/_lucide_icon.html" with icon_name="settings" %}<span class="nx-nav-label">Django admin</span>
+    </a>
+    {% endif %}
+  </nav>
+  <div class="nx-sidebar-foot"><span class="nx-status-dot"></span><span class="nx-nav-label">{{ nexalix.TAGLINE }}</span></div>
+</aside>

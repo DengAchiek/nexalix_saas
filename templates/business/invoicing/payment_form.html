@@ -1,0 +1,9 @@
+{% extends "base/app.html" %}
+{% block title %}Record payment | {{ invoice.invoice_number }} | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}theme-business{% endblock %}
+{% block content %}
+<div class="nx-page-header"><div><span class="small text-uppercase text-primary fw-semibold">{{ organization.name }} · {{ invoice.invoice_number }}</span><h1>Record payment</h1><p class="text-muted mb-0 mt-1">Payment will be added to the finance ledger when saved.</p></div><a class="btn btn-outline-secondary" href="{% url 'business_invoicing:detail' organization.pk invoice.pk %}">Back to invoice</a></div>
+<div class="row"><div class="col-lg-8 col-xl-7"><section class="card border-0 shadow-sm"><div class="card-body p-4"><div class="alert alert-info"><div class="fw-semibold">Balance due</div><div class="h4 mb-0">{{ invoice.currency_code }} {{ invoice.balance_due|floatformat:2 }}</div><div class="small">{{ invoice.customer_name }} · due {{ invoice.due_date|date:"j M Y" }}</div></div>
+<form method="post" novalidate>{% csrf_token %}{% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}<div class="row"><div class="col-md-6">{% include "components/_form_field.html" with field=form.amount %}</div><div class="col-md-6">{% include "components/_form_field.html" with field=form.payment_date %}</div></div><div class="row"><div class="col-md-6">{% include "components/_form_field.html" with field=form.method %}</div><div class="col-md-6">{% include "components/_form_field.html" with field=form.reference %}</div></div>{% include "components/_form_field.html" with field=form.notes %}<button class="btn btn-primary" type="submit">Record payment</button> <a class="btn btn-ghost" href="{% url 'business_invoicing:detail' organization.pk invoice.pk %}">Cancel</a></form>
+</div></section></div></div>
+{% endblock %}

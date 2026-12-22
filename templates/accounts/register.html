@@ -1,0 +1,39 @@
+{% extends "base/auth.html" %}
+{% block title %}Create an account | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Create your account</h1>
+<p class="text-muted mb-4">Choose the workspace for this account. It can access only this workspace type.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+  <div class="row g-3">
+    <div class="col-sm-6">{% include "components/_form_field.html" with field=form.first_name %}</div>
+    <div class="col-sm-6">{% include "components/_form_field.html" with field=form.last_name %}</div>
+  </div>
+  {% include "components/_form_field.html" with field=form.email %}
+  <fieldset class="mb-3">
+    <legend class="form-label fs-6 fw-semibold">{{ form.account_type.label }}</legend>
+    {% for error in form.account_type.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    <div class="row g-2">
+      {% for choice in form.account_type %}
+      <div class="col-12">
+        <label class="form-check border rounded-3 p-3 d-flex align-items-start gap-2" for="{{ choice.id_for_label }}">
+          {{ choice.tag }}
+          <span><strong class="d-block">{{ choice.choice_label }}</strong>
+            {% if choice.data.value == 'personal' %}<small class="text-muted">A private workspace for your personal use.</small>
+            {% elif choice.data.value == 'sme' %}<small class="text-muted">Business tools for one or more SME organizations you belong to.</small>
+            {% else %}<small class="text-muted">Programme tools for one or more NGO organizations you belong to.</small>{% endif %}
+          </span>
+        </label>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="form-text">Workspace type is fixed when the account is created.</div>
+  </fieldset>
+  {% include "components/_form_field.html" with field=form.password1 %}
+  {% include "components/_form_field.html" with field=form.password2 %}
+  <p class="small text-muted">By creating an account you agree to the <a href="{% url 'website:terms' %}">Terms and Conditions</a> and <a href="{% url 'website:privacy' %}">Privacy Policy</a>.</p>
+  <button type="submit" class="btn btn-primary w-100 btn-lg">Create account</button>
+</form>
+<p class="text-muted mt-4 mb-0">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+{% endblock %}

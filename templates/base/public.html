@@ -1,0 +1,7 @@
+{% extends "base/base.html" %}
+{% block body %}
+  {% include "components/_navbar.html" %}
+  {% include "components/_messages.html" with wrapper_class="container mt-3" %}
+  <main>{% block content %}{% endblock %}</main>
+  {% include "components/_footer.html" %}
+{% endblock %}

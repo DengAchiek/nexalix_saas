@@ -1,0 +1,7 @@
+{% comment %} Usage: {% include "components/_page_header.html" with title="Invoices" subtitle="..." %} {% endcomment %}
+<div class="nx-page-header">
+  <div>
+    <h1>{{ title }}</h1>
+    {% if subtitle %}<p class="text-muted mb-0 mt-1">{{ subtitle }}</p>{% endif %}
+  </div>
+</div>

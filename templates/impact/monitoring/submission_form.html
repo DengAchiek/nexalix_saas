@@ -1,0 +1,7 @@
+{% extends "base/app.html" %}
+{% block title %}Submit a result | {{ organization.name }}{% endblock %}
+{% block body_class %}theme-impact{% endblock %}
+{% block content %}
+<div class="nx-page-header"><div><span class="small text-uppercase text-primary fw-semibold">{{ organization.name }} · {{ period.indicator.name }}</span><h1>Submit a result</h1><p class="text-muted mb-0 mt-1">Reporting period: {{ period.period_start|date:"j M Y" }} – {{ period.period_end|date:"j M Y" }} · Unit: {{ period.indicator.unit }}</p></div><a class="btn btn-outline-secondary" href="{% url 'impact_monitoring:period_detail' organization.pk period.pk %}">Cancel</a></div>
+<div class="row"><div class="col-lg-7"><section class="card border-0 shadow-sm"><div class="card-body p-4"><form method="post" novalidate>{% csrf_token %}{% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}{% include "components/_form_field.html" with field=form.reported_value %}{% include "components/_form_field.html" with field=form.notes %}<button class="btn btn-primary" type="submit">Submit for review</button></form></div></section></div></div>
+{% endblock %}

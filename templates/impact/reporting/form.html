@@ -1,0 +1,7 @@
+{% extends "base/app.html" %}
+{% block title %}Generate programme report | {{ organization.name }}{% endblock %}
+{% block body_class %}theme-impact{% endblock %}
+{% block content %}
+<div class="nx-page-header"><div><span class="small text-uppercase text-primary fw-semibold">Nexalix Impact · {{ organization.name }}</span><h1>Generate a programme report</h1><p class="text-muted mb-0 mt-1">The report saves an aggregate snapshot. It does not include beneficiary names.</p></div><a class="btn btn-outline-secondary" href="{% url 'impact_reporting:list' organization.pk %}">Cancel</a></div>
+<div class="row"><div class="col-lg-8"><section class="card border-0 shadow-sm"><div class="card-body p-4">{% if form.project.field.queryset %}<form method="post" novalidate>{% csrf_token %}{% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}{% include "components/_form_field.html" with field=form.project %}{% include "components/_form_field.html" with field=form.title %}<div class="row"><div class="col-md-6">{% include "components/_form_field.html" with field=form.period_start %}</div><div class="col-md-6">{% include "components/_form_field.html" with field=form.period_end %}</div></div><button class="btn btn-primary" type="submit">Generate snapshot</button></form>{% else %}<div class="text-muted">Create a project before generating a report. <a href="{% url 'impact_projects:create' organization.pk %}">Create a project</a>.</div>{% endif %}</div></section></div></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% comment %}
+  Usage: {% include "components/_stat_card.html" with label="Total revenue" value=total_revenue icon="bi-cash-stack" %}
+  "value" must always come from a database query in the view, never a literal.
+{% endcomment %}
+<div class="nx-card nx-stat">
+  <span class="nx-icon"><i class="bi {{ icon|default:'bi-bar-chart' }}"></i></span>
+  <div>
+    <div class="nx-stat-value">{{ value }}</div>
+    <div class="nx-stat-label">{{ label }}</div>
+  </div>
+</div>

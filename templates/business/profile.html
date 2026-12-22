@@ -1,0 +1,63 @@
+{% extends "base/app.html" %}
+{% block title %}Business setup | {{ organization.name }} | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}theme-business{% endblock %}
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <span class="small text-uppercase text-primary fw-semibold">Nexalix Business</span>
+    <h1>Business profile</h1>
+    <p class="text-muted mb-0 mt-1">Business settings for {{ organization.name }}.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'business_customers:list' organization.pk %}">Customers</a>
+    <a class="btn btn-outline-primary" href="{% url 'business_finance:list' organization.pk %}">Finance</a>
+    <a class="btn btn-outline-secondary" href="{% url 'organizations:detail' organization.pk %}">Organization</a>
+    <a class="btn btn-outline-primary" href="{% url 'organizations:branches' organization.pk %}">Manage branches</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-1">Business details</h2>
+        <p class="small text-muted mb-4">The organization profile holds shared contact details. These fields add SME-specific information.</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+          {% include "components/_form_field.html" with field=form.trading_name %}
+          {% include "components/_form_field.html" with field=form.industry %}
+          {% include "components/_form_field.html" with field=form.tax_identifier %}
+          {% include "components/_form_field.html" with field=form.currency_code %}
+          {% include "components/_form_field.html" with field=form.fiscal_year_start_month %}
+          <button type="submit" class="btn btn-primary">Save business profile</button>
+        </form>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-5">
+    <section class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+          <h2 class="h5 mb-0">Branches</h2>
+          <span class="badge text-bg-light">{{ branches|length }}</span>
+        </div>
+        {% for branch in branches %}
+          <div class="{% if not forloop.last %}border-bottom pb-3 mb-3{% endif %}">
+            <div class="d-flex justify-content-between gap-2">
+              <h3 class="h6 mb-1">{{ branch.name }}</h3>
+              {% if branch.is_headquarters %}<span class="badge text-bg-primary">Headquarters</span>{% endif %}
+            </div>
+            <p class="small text-muted mb-1">{{ branch.city|default:branch.country|default:"Location not set" }}</p>
+            <span class="badge {% if branch.status == 'active' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ branch.get_status_display }}</span>
+          </div>
+        {% empty %}
+          <p class="text-muted">No branches have been added.</p>
+        {% endfor %}
+        <a class="btn btn-outline-primary w-100 mt-2" href="{% url 'organizations:branch_create' organization.pk %}">Add a branch</a>
+      </div>
+    </section>
+    <div class="nx-note mt-3">Currency and financial year are optional. Set them after confirming the business's operating details.</div>
+  </div>
+</div>
+{% endblock %}

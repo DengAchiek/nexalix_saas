@@ -1,0 +1,7 @@
+{% extends "base/app.html" %}
+{% block title %}Receive purchase order item | {{ organization.name }}{% endblock %}
+{% block body_class %}theme-business{% endblock %}
+{% block content %}
+<div class="nx-page-header"><div><span class="small text-uppercase text-primary fw-semibold">{{ organization.name }} · {{ order.order_number }}</span><h1>Record a delivery</h1><p class="text-muted mb-0 mt-1">{{ item.product.name }} · {{ item.outstanding_quantity|floatformat:3 }} {{ item.product.unit }} outstanding.</p></div><a class="btn btn-outline-secondary" href="{% url 'business_suppliers:purchase_order_detail' organization.pk order.pk %}">Cancel</a></div>
+<div class="row"><div class="col-lg-7 col-xl-6"><section class="card border-0 shadow-sm"><div class="card-body p-4"><p class="text-muted">The received quantity is added to the inventory stock ledger.</p><form method="post" novalidate>{% csrf_token %}{% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}{% include "components/_form_field.html" with field=form.quantity %}<button class="btn btn-primary" type="submit">Record receipt</button></form></div></section></div></div>
+{% endblock %}

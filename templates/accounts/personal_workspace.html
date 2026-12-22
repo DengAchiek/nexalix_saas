@@ -1,0 +1,30 @@
+{% extends "base/app.html" %}
+{% block title %}Personal workspace | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}nx-dashboard-page{% endblock %}
+{% block content %}
+<div class="nx-dashboard-heading">
+  <div>
+    <div class="nx-eyebrow nx-eyebrow-blue"><span class="nx-status-dot nx-status-dot-blue"></span>Personal workspace</div>
+    <h1>Welcome, {{ user.first_name|default:user.display_name }}</h1>
+    <p>Your private Nexalix workspace, available only to this account.</p>
+  </div>
+  <div class="nx-dashboard-heading-actions">
+    <a class="btn btn-primary" href="{% url 'accounts:profile' %}">{% include "components/_lucide_icon.html" with icon_name="user" icon_size=17 %}<span>Update your profile</span></a>
+  </div>
+</div>
+
+<section class="nx-panel" aria-labelledby="personal-workspace-title">
+  <div class="nx-panel-heading">
+    <div>
+      <span class="nx-panel-eyebrow">Personal account</span>
+      <h2 id="personal-workspace-title">{{ personal_workspace.name }}</h2>
+      <p>This workspace is private to {{ user.email }}. It does not include organization members or organization data.</p>
+    </div>
+  </div>
+  <div class="nx-panel-body d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'accounts:profile' %}">Account profile</a>
+    <a class="btn btn-outline-secondary" href="{% url 'accounts:password_change' %}">Security settings</a>
+    <a class="btn btn-outline-secondary" href="{% url 'website:contact' %}">Contact support</a>
+  </div>
+</section>
+{% endblock %}

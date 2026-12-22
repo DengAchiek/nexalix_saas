@@ -1,0 +1,16 @@
+{% extends "base/auth.html" %}
+{% block title %}Sign in | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Welcome back</h1>
+<p class="text-muted mb-4">Sign in to your Nexalix account.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+  {% include "components/_form_field.html" with field=form.username %}
+  {% include "components/_form_field.html" with field=form.password %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <button type="submit" class="btn btn-primary w-100 btn-lg mt-2">Sign in</button>
+</form>
+<p class="small mt-3 mb-0"><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
+<p class="text-muted mt-4 mb-0">New to Nexalix? <a href="{% url 'accounts:register' %}">Sign up</a> and choose Personal, SME business, or NGO.</p>
+{% endblock %}

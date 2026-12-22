@@ -1,0 +1,15 @@
+{% extends "base/public.html" %}
+{% block title %}About | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block content %}
+{% include "public/_page_hero.html" with eyebrow="About us" title="Intelligent Solutions for a Digital Future." lead="Nexalix Technologies provides integrated software solutions to small and medium-sized enterprises and non-governmental organizations." %}
+<section class="nx-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4"><div class="nx-card"><span class="nx-icon mb-3"><i class="bi bi-bullseye"></i></span><h2 class="h5">What we do</h2><p class="text-muted mb-0">We build two specialized products, Nexalix Business and Nexalix Impact, on one unified platform, so organizations can manage their daily work from a single place.</p></div></div>
+      <div class="col-lg-4"><div class="nx-card"><span class="nx-icon mb-3"><i class="bi bi-people"></i></span><h2 class="h5">Who we serve</h2><p class="text-muted mb-0">SMEs that need financial clarity and operational efficiency, and NGOs that need accountable programme management, monitoring and reporting.</p></div></div>
+      <div class="col-lg-4"><div class="nx-card"><span class="nx-icon mb-3"><i class="bi bi-shield-check"></i></span><h2 class="h5">How we build</h2><p class="text-muted mb-0">Secure by design, with each organization's information kept separate, access controlled by role and important changes recorded in an audit trail.</p></div></div>
+    </div>
+  </div>
+</section>
+{% include "public/_cta.html" %}
+{% endblock %}

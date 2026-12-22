@@ -1,0 +1,7 @@
+{% extends "base/app.html" %}
+{% block title %}Remove {{ object.name }} | Programme locations{% endblock %}
+{% block body_class %}theme-impact{% endblock %}
+{% block content %}
+<div class="nx-page-header"><div><span class="small text-uppercase text-primary fw-semibold">{{ organization.name }} · Programme locations</span><h1>Remove location</h1></div><a class="btn btn-outline-secondary" href="{% url 'impact_gis:list' organization.pk %}">Cancel</a></div>
+<section class="card border-0 shadow-sm"><div class="card-body p-4"><p>Remove <strong>{{ object.name }}</strong> from this organization's programme map?</p><form method="post">{% csrf_token %}<button class="btn btn-danger" type="submit">Remove location</button></form></div></section>
+{% endblock %}

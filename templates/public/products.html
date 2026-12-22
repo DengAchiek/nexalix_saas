@@ -1,0 +1,36 @@
+{% extends "base/public.html" %}
+{% block title %}Products | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block content %}
+{% include "public/_page_hero.html" with eyebrow="Workspaces" title="Choose the workspace for your account" lead="Personal, SME, and NGO accounts open separate workspaces. Your account can access only the workspace type selected at sign-up." %}
+<section class="nx-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="nx-card nx-card-hover nx-card-top">
+          <span class="nx-icon mb-3">{% include "components/_lucide_icon.html" with icon_name="user" icon_size=22 %}</span>
+          <h2 class="h4">Nexalix Personal</h2>
+          <p class="text-muted">A private workspace for individual account settings and personal Nexalix use.</p>
+          <a class="btn btn-outline-primary" href="{% url 'accounts:register' %}?account_type=personal">Create a personal account</a>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="nx-card nx-card-hover nx-card-top theme-business">
+          <span class="nx-icon mb-3"><i class="bi bi-graph-up-arrow"></i></span>
+          <h2 class="h4">Nexalix Business</h2>
+          <p class="text-muted">For SMEs: financial clarity, operational efficiency, business performance and productivity.</p>
+          <a class="btn btn-primary" href="{% url 'accounts:register' %}?account_type=sme">Create an SME account</a>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="nx-card nx-card-hover nx-card-top theme-impact">
+          <span class="nx-icon nx-icon-orange mb-3"><i class="bi bi-globe-europe-africa"></i></span>
+          <h2 class="h4">Nexalix Impact</h2>
+          <p class="text-muted">For NGOs: programme management, accountability, monitoring, development outcomes and data visualization.</p>
+          <a class="btn btn-accent" href="{% url 'accounts:register' %}?account_type=ngo">Create an NGO account</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% include "public/_cta.html" %}
+{% endblock %}

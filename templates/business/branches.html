@@ -1,0 +1,41 @@
+{% extends "base/app.html" %}
+{% block title %}Branches | {{ organization.name }} | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}theme-business{% endblock %}
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <span class="small text-uppercase text-primary fw-semibold">{{ organization.name }}</span>
+    <h1>Branches</h1>
+    <p class="text-muted mb-0 mt-1">Manage this business's locations.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'business_customers:list' organization.pk %}">Customers</a>
+    <a class="btn btn-outline-primary" href="{% url 'business_finance:list' organization.pk %}">Finance</a>
+    <a class="btn btn-outline-secondary" href="{% url 'organizations:business_profile' organization.pk %}">Business profile</a>
+    <a class="btn btn-primary" href="{% url 'organizations:branch_create' organization.pk %}"><i class="bi bi-plus-lg me-1"></i>Add branch</a>
+  </div>
+</div>
+
+<section class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th class="ps-4">Branch</th><th>Code</th><th>Location</th><th>Status</th><th class="text-end pe-4">Actions</th></tr></thead>
+        <tbody>
+          {% for branch in branches %}
+          <tr>
+            <td class="ps-4"><div class="fw-semibold">{{ branch.name }}</div>{% if branch.is_headquarters %}<span class="badge text-bg-primary">Headquarters</span>{% endif %}</td>
+            <td>{{ branch.code|default:"—" }}</td>
+            <td>{{ branch.city|default:"—" }}{% if branch.country %}, {{ branch.country }}{% endif %}</td>
+            <td><span class="badge {% if branch.status == 'active' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ branch.get_status_display }}</span></td>
+            <td class="text-end pe-4"><a class="btn btn-sm btn-outline-primary" href="{% url 'organizations:branch_update' organization.pk branch.pk %}">Edit</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="p-4 text-center text-muted">No branches yet. Add the first business location.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base/public.html" %}
+{% block title %}Contact | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block content %}
+{% include "public/_page_hero.html" with eyebrow="Contact" title="Talk to the Nexalix team" lead="Ask a question or request a demonstration of Nexalix Business or Nexalix Impact." %}
+<section class="nx-section">
+  <div class="container">
+    {% if nexalix.CONTACT_EMAIL or nexalix.CONTACT_PHONE or nexalix.CONTACT_ADDRESS %}
+    <div class="row g-4 justify-content-center">
+      {% if nexalix.CONTACT_EMAIL %}
+      <div class="col-md-4"><div class="nx-card text-center"><span class="nx-icon mx-auto mb-3"><i class="bi bi-envelope"></i></span><h2 class="h6">Email</h2><a href="mailto:{{ nexalix.CONTACT_EMAIL }}">{{ nexalix.CONTACT_EMAIL }}</a></div></div>
+      {% endif %}
+      {% if nexalix.CONTACT_PHONE %}
+      <div class="col-md-4"><div class="nx-card text-center"><span class="nx-icon mx-auto mb-3"><i class="bi bi-telephone"></i></span><h2 class="h6">Telephone</h2><a href="tel:{{ nexalix.CONTACT_PHONE }}">{{ nexalix.CONTACT_PHONE }}</a></div></div>
+      {% endif %}
+      {% if nexalix.CONTACT_ADDRESS %}
+      <div class="col-md-4"><div class="nx-card text-center"><span class="nx-icon mx-auto mb-3"><i class="bi bi-geo-alt"></i></span><h2 class="h6">Address</h2><p class="text-muted mb-0">{{ nexalix.CONTACT_ADDRESS }}</p></div></div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="nx-note mx-auto" style="max-width: 40rem">
+      <i class="bi bi-info-circle me-2"></i>Our contact details have not been published yet. Please check back soon.
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

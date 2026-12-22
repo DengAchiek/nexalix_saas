@@ -1,0 +1,6 @@
+{% extends "base/app.html" %}
+{% block title %}Delete indicator | {{ organization.name }}{% endblock %}
+{% block body_class %}theme-impact{% endblock %}
+{% block content %}
+<div class="nx-page-header"><div><span class="small text-uppercase text-primary fw-semibold">{{ organization.name }} · Monitoring</span><h1>Delete indicator</h1></div><a class="btn btn-outline-secondary" href="{% url 'impact_monitoring:indicator_detail' organization.pk indicator.pk %}">Cancel</a></div><div class="row"><div class="col-lg-7"><section class="card border-0 shadow-sm"><div class="card-body p-4"><h2 class="h5">Delete “{{ indicator.name }}”?</h2><p class="text-muted">This permanently deletes its reporting periods, submissions, and approved results.</p><form method="post">{% csrf_token %}<button class="btn btn-danger" type="submit">Delete indicator</button></form></div></section></div></div>
+{% endblock %}

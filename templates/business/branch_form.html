@@ -1,0 +1,34 @@
+{% extends "base/app.html" %}
+{% block title %}{% if branch %}Edit branch{% else %}Add branch{% endif %} | {{ organization.name }} | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}theme-business{% endblock %}
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <span class="small text-uppercase text-primary fw-semibold">{{ organization.name }}</span>
+    <h1>{% if branch %}Edit branch{% else %}Add branch{% endif %}</h1>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'organizations:branches' organization.pk %}">Back to branches</a>
+</div>
+<div class="row"><div class="col-lg-8 col-xl-7">
+  <section class="card border-0 shadow-sm"><div class="card-body p-4">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+      {% include "components/_form_field.html" with field=form.name %}
+      {% include "components/_form_field.html" with field=form.code %}
+      {% include "components/_form_field.html" with field=form.email %}
+      {% include "components/_form_field.html" with field=form.phone_number %}
+      {% include "components/_form_field.html" with field=form.address %}
+      <div class="row"><div class="col-md-6">{% include "components/_form_field.html" with field=form.city %}</div><div class="col-md-6">{% include "components/_form_field.html" with field=form.country %}</div></div>
+      {% include "components/_form_field.html" with field=form.status %}
+      <div class="form-check mb-4">
+        {{ form.is_headquarters }}
+        <label class="form-check-label" for="{{ form.is_headquarters.id_for_label }}">This is the headquarters</label>
+        {% for error in form.is_headquarters.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary">{% if branch %}Save changes{% else %}Add branch{% endif %}</button>
+      <a class="btn btn-ghost" href="{% url 'organizations:branches' organization.pk %}">Cancel</a>
+    </form>
+  </div></section>
+</div></div>
+{% endblock %}

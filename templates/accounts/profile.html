@@ -1,0 +1,43 @@
+{% extends "base/app.html" %}
+{% block title %}Your profile | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block content %}
+{% include "components/_page_header.html" with title="Your profile" subtitle="Manage the name and contact details shown to your team." %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <section class="card border-0 shadow-sm h-100">
+      <div class="card-body text-center p-4">
+        {% if form.instance.avatar %}
+          <img class="rounded-circle object-fit-cover mb-3" src="{{ form.instance.avatar.url }}" alt="Profile photo for {{ user.display_name }}" width="112" height="112">
+        {% else %}
+          <div class="nx-avatar mx-auto mb-3" style="width: 112px; height: 112px; font-size: 2rem">{{ user.display_name|first }}</div>
+        {% endif %}
+        <h2 class="h5 mb-1">{{ user.display_name }}</h2>
+        <p class="text-muted mb-0">{{ user.email }}</p>
+        <div class="border-top mt-3 pt-3">
+          <small class="text-muted d-block">Account workspace</small>
+          <strong>{{ user.get_account_type_display }}</strong>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-8">
+    <section class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-4">Profile details</h2>
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+          <div class="row g-3">
+            <div class="col-sm-6">{% include "components/_form_field.html" with field=form.first_name %}</div>
+            <div class="col-sm-6">{% include "components/_form_field.html" with field=form.last_name %}</div>
+          </div>
+          {% include "components/_form_field.html" with field=form.phone_number %}
+          {% include "components/_form_field.html" with field=form.bio %}
+          {% include "components/_form_field.html" with field=form.avatar %}
+          <button type="submit" class="btn btn-primary">Save profile</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base/public.html" %}
+{% block title %}Nexalix Impact | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}theme-impact{% endblock %}
+{% block content %}
+{% include "public/_page_hero.html" with eyebrow="For NGOs" title="Nexalix Impact" lead="Manage projects, track indicators, monitor activities and report to donors." %}
+<section class="nx-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4"><div class="nx-card nx-card-hover"><span class="nx-icon nx-icon-orange mb-3"><i class="bi bi-speedometer2"></i></span><h2 class="h5">NGO dashboard</h2><p class="text-muted mb-0">Projects, activities, indicators on track and upcoming reporting deadlines, from your own records.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="nx-card nx-card-hover"><span class="nx-icon nx-icon-orange mb-3"><i class="bi bi-kanban"></i></span><h2 class="h5">Project management</h2><p class="text-muted mb-0">Objectives, locations, timelines, managers, resources and project status in one place.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="nx-card nx-card-hover"><span class="nx-icon nx-icon-orange mb-3"><i class="bi bi-list-check"></i></span><h2 class="h5">Activity management</h2><p class="text-muted mb-0">Assign responsible officers, set deadlines and priorities, and record progress and completion notes.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="nx-card nx-card-hover"><span class="nx-icon nx-icon-orange mb-3"><i class="bi bi-clipboard-data"></i></span><h2 class="h5">Monitoring, Evaluation and Learning</h2><p class="text-muted mb-0">Indicators with baselines and targets, reported results, review and approval of submissions.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="nx-card nx-card-hover"><span class="nx-icon nx-icon-orange mb-3"><i class="bi bi-people"></i></span><h2 class="h5">Beneficiary management</h2><p class="text-muted mb-0">Registration, enrollment and services received, protected by strict access rules and consent records.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="nx-card nx-card-hover"><span class="nx-icon nx-icon-orange mb-3"><i class="bi bi-file-earmark-text"></i></span><h2 class="h5">Programme reporting</h2><p class="text-muted mb-0">Period reports covering achievements against targets, challenges, lessons learned and recommendations.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="nx-card nx-card-hover"><span class="nx-icon nx-icon-orange mb-3"><i class="bi bi-geo-alt"></i></span><h2 class="h5">Mapping</h2><p class="text-muted mb-0">Project locations and coverage on a map. Planned for a later release.</p></div></div>
+    </div>
+  </div>
+</section>
+{% include "public/_cta.html" %}
+{% endblock %}

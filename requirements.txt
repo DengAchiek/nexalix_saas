@@ -1,0 +1,8 @@
+# Nexalix Technologies SaaS platform - Phase 1 dependencies
+Django>=5.2,<5.3
+psycopg[binary]>=3.2,<4
+dj-database-url>=2.3,<4
+python-dotenv>=1.0,<2
+Pillow>=12,<14
+gunicorn>=23,<24
+whitenoise>=6.9,<7

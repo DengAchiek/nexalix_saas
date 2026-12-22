@@ -1,0 +1,12 @@
+{% extends "base/auth.html" %}
+{% block title %}Resend verification | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-2">Resend verification email</h1>
+<p class="text-muted">Enter the address you used to register. We’ll show the same confirmation either way.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% include "components/_form_field.html" with field=form.email %}
+  <button type="submit" class="btn btn-primary w-100">Send verification link</button>
+</form>
+<p class="small mt-3 mb-0"><a href="{% url 'accounts:login' %}">Back to sign in</a></p>
+{% endblock %}

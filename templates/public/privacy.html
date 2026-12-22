@@ -1,0 +1,12 @@
+{% extends "base/public.html" %}
+{% block title %}Privacy Policy | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block content %}
+{% include "public/_page_hero.html" with eyebrow="Legal" title="Privacy Policy" %}
+<section class="nx-section">
+  <div class="container" style="max-width: 46rem">
+    <div class="nx-note">
+      <i class="bi bi-info-circle me-2"></i>The Privacy Policy for {{ nexalix.COMPANY_NAME }} is being prepared and will be published on this page before the service is opened to customers.
+    </div>
+  </div>
+</section>
+{% endblock %}

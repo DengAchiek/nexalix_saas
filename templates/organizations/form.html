@@ -1,0 +1,36 @@
+{% extends "base/app.html" %}
+{% block title %}{% if form.instance.pk %}Organization settings{% else %}Create organization{% endif %} | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block content %}
+{% if form.instance.pk %}
+  {% include "components/_page_header.html" with title="Organization settings" subtitle="Update your organization’s contact and registration details." %}
+{% else %}
+  {% include "components/_page_header.html" with title="Create an organization" subtitle="Add the organization details you want to use across Nexalix." %}
+{% endif %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-4 p-lg-5">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+      <div class="row g-3">
+        <div class="col-md-8">{% include "components/_form_field.html" with field=form.name %}</div>
+        <div class="col-md-4">{% include "components/_form_field.html" with field=form.organization_type %}</div>
+        <div class="col-md-6">{% include "components/_form_field.html" with field=form.email %}</div>
+        <div class="col-md-6">{% include "components/_form_field.html" with field=form.phone_number %}</div>
+        <div class="col-12">{% include "components/_form_field.html" with field=form.physical_address %}</div>
+        <div class="col-md-6">{% include "components/_form_field.html" with field=form.country %}</div>
+        <div class="col-md-6">{% include "components/_form_field.html" with field=form.website %}</div>
+        <div class="col-12">{% include "components/_form_field.html" with field=form.registration_details %}</div>
+        <div class="col-12">{% include "components/_form_field.html" with field=form.logo %}</div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 mt-2">
+        <button type="submit" class="btn btn-primary">{% if form.instance.pk %}Save changes{% else %}Create organization{% endif %}</button>
+        {% if form.instance.pk %}
+          <a class="btn btn-outline-secondary" href="{% url 'organizations:detail' form.instance.pk %}">Cancel</a>
+        {% else %}
+          <a class="btn btn-outline-secondary" href="{% url 'organizations:list' %}">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

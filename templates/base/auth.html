@@ -1,0 +1,25 @@
+{% extends "base/base.html" %}
+{% block body %}
+<div class="nx-auth">
+  <aside class="nx-auth-aside">
+    <a class="nx-brand fs-5" href="{% url 'website:home' %}">
+      <span class="nx-brand-mark">N</span> {{ nexalix.COMPANY_NAME }}
+    </a>
+    <div>
+      <span class="nx-eyebrow mb-3">One account, two products</span>
+      <h2 class="mb-3">{{ nexalix.TAGLINE }}</h2>
+      <p class="mb-0" style="color: rgba(255,255,255,.7)">Nexalix Business for SMEs and Nexalix Impact for NGOs, on one secure platform.</p>
+    </div>
+    <small style="color: rgba(255,255,255,.5)">&copy; {% now "Y" %} {{ nexalix.COMPANY_NAME }}</small>
+  </aside>
+  <main class="nx-auth-main">
+    <div class="nx-auth-card">
+      <a class="nx-brand nx-brand-light fs-5 mb-4 d-lg-none" href="{% url 'website:home' %}">
+        <span class="nx-brand-mark">N</span> {{ nexalix.COMPANY_NAME }}
+      </a>
+      {% include "components/_messages.html" %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

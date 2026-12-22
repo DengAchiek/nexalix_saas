@@ -1,0 +1,47 @@
+{% extends "base/app.html" %}
+{% block title %}{% if invoice %}Edit draft{% else %}New invoice{% endif %} | {{ organization.name }} | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}theme-business{% endblock %}
+{% block content %}
+<div class="nx-page-header"><div><span class="small text-uppercase text-primary fw-semibold">{{ organization.name }}</span><h1>{% if invoice %}Edit draft invoice{% else %}New invoice{% endif %}</h1><p class="text-muted mb-0 mt-1">Tax is optional. Enter a rate only when applicable to your business.</p></div><a class="btn btn-outline-secondary" href="{% if invoice %}{% url 'business_invoicing:detail' organization.pk invoice.pk %}{% else %}{% url 'business_invoicing:list' organization.pk %}{% endif %}">Cancel</a></div>
+<form method="post" novalidate>{% csrf_token %}
+  <section class="card border-0 shadow-sm mb-4"><div class="card-body p-4">
+    {% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}
+    <div class="row"><div class="col-md-6">{% include "components/_form_field.html" with field=form.customer %}</div><div class="col-md-3">{% include "components/_form_field.html" with field=form.currency_code %}</div><div class="col-md-3">{% include "components/_form_field.html" with field=form.branch %}</div></div>
+    <div class="row"><div class="col-md-6">{% include "components/_form_field.html" with field=form.due_date %}</div><div class="col-md-6">{% include "components/_form_field.html" with field=form.notes %}</div></div>
+  </div></section>
+  <section class="card border-0 shadow-sm mb-4"><div class="card-header bg-white d-flex align-items-center justify-content-between py-3"><div><h2 class="h5 mb-0">Invoice items</h2><div class="small text-muted">Enter quantity, unit price and any item discount or tax rate.</div></div><button class="btn btn-sm btn-outline-primary" id="add-item" type="button"><i class="bi bi-plus-lg me-1"></i>Add item</button></div>
+    <div class="card-body"><div class="text-danger small mb-3">{{ item_formset.non_form_errors }}</div>{{ item_formset.management_form }}
+      <div id="invoice-items" class="vstack gap-3">
+      {% for item_form in item_formset %}
+        <div class="invoice-item-row border rounded p-3"><div class="row g-2 align-items-start">
+          {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+          <div class="col-lg-4">{% include "components/_form_field.html" with field=item_form.description %}</div><div class="col-6 col-lg-2">{% include "components/_form_field.html" with field=item_form.quantity %}</div><div class="col-6 col-lg-2">{% include "components/_form_field.html" with field=item_form.unit_price %}</div><div class="col-6 col-lg-2">{% include "components/_form_field.html" with field=item_form.discount_rate %}</div><div class="col-6 col-lg-2">{% include "components/_form_field.html" with field=item_form.tax_rate %}</div>
+          <div class="col-12 d-flex justify-content-between align-items-center"><div class="text-danger small">{% for error in item_form.non_field_errors %}{{ error }} {% endfor %}{% for field in item_form.hidden_fields %}{{ field.errors }}{% endfor %}</div><div class="form-check">{{ item_form.DELETE }}<label class="form-check-label" for="{{ item_form.DELETE.id_for_label }}">Remove item</label></div></div>
+          {% for field in item_form.visible_fields %}{% for error in field.errors %}<div class="col-12 text-danger small">{{ field.label }}: {{ error }}</div>{% endfor %}{% endfor %}
+        </div></div>
+      {% endfor %}
+      </div>
+      <template id="empty-item-form"><div class="invoice-item-row border rounded p-3"><div class="row g-2 align-items-start">{% with item_form=item_formset.empty_form %}{% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}<div class="col-lg-4">{% include "components/_form_field.html" with field=item_form.description %}</div><div class="col-6 col-lg-2">{% include "components/_form_field.html" with field=item_form.quantity %}</div><div class="col-6 col-lg-2">{% include "components/_form_field.html" with field=item_form.unit_price %}</div><div class="col-6 col-lg-2">{% include "components/_form_field.html" with field=item_form.discount_rate %}</div><div class="col-6 col-lg-2">{% include "components/_form_field.html" with field=item_form.tax_rate %}</div><div class="col-12 d-flex justify-content-end"><div class="form-check">{{ item_form.DELETE }}<label class="form-check-label" for="{{ item_form.DELETE.id_for_label }}">Remove item</label></div></div>{% endwith %}</div></div></template>
+    </div>
+  </section>
+  <button class="btn btn-primary" type="submit">Save draft</button> <a class="btn btn-ghost" href="{% if invoice %}{% url 'business_invoicing:detail' organization.pk invoice.pk %}{% else %}{% url 'business_invoicing:list' organization.pk %}{% endif %}">Cancel</a>
+</form>
+<script>
+(() => {
+  const container = document.getElementById('invoice-items');
+  const totalForms = document.getElementById('id_items-TOTAL_FORMS');
+  const template = document.getElementById('empty-item-form');
+  document.getElementById('add-item').addEventListener('click', () => {
+    const index = Number(totalForms.value);
+    const html = template.innerHTML.replaceAll('__prefix__', index);
+    container.insertAdjacentHTML('beforeend', html);
+    totalForms.value = index + 1;
+  });
+  container.addEventListener('change', (event) => {
+    if (event.target.matches('input[type="checkbox"][name$="-DELETE"]')) {
+      event.target.closest('.invoice-item-row').classList.toggle('opacity-50', event.target.checked);
+    }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base/public.html" %}
+{% block title %}Nexalix Business | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}theme-business{% endblock %}
+{% block content %}
+{% include "public/_page_hero.html" with eyebrow="For SMEs" title="Nexalix Business" lead="Manage your daily business activities from one centralized dashboard." %}
+<section class="nx-section">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4"><div class="nx-card nx-card-hover"><span class="nx-icon  mb-3"><i class="bi bi-speedometer2"></i></span><h2 class="h5">Business dashboard</h2><p class="text-muted mb-0">Revenue, expenses, outstanding invoices, payments and low-stock alerts, calculated from your own records.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="nx-card nx-card-hover"><span class="nx-icon  mb-3"><i class="bi bi-cash-coin"></i></span><h2 class="h5">Finance management</h2><p class="text-muted mb-0">Record and categorize income and expenses, review transaction history and export your records.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="nx-card nx-card-hover"><span class="nx-icon  mb-3"><i class="bi bi-receipt"></i></span><h2 class="h5">Invoice management</h2><p class="text-muted mb-0">Create invoices with multiple items, discounts and taxes, record partial payments and track balances.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="nx-card nx-card-hover"><span class="nx-icon  mb-3"><i class="bi bi-person-lines-fill"></i></span><h2 class="h5">Customer management</h2><p class="text-muted mb-0">Keep customer contacts, categories, transaction history and outstanding balances together.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="nx-card nx-card-hover"><span class="nx-icon  mb-3"><i class="bi bi-truck"></i></span><h2 class="h5">Supplier management</h2><p class="text-muted mb-0">Register suppliers and follow purchase history and supplier payments.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="nx-card nx-card-hover"><span class="nx-icon  mb-3"><i class="bi bi-box-seam"></i></span><h2 class="h5">Inventory management</h2><p class="text-muted mb-0">Products, SKUs, stock adjustments and a traceable ledger of every stock movement.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="nx-card nx-card-hover"><span class="nx-icon  mb-3"><i class="bi bi-bar-chart-line"></i></span><h2 class="h5">Business analytics</h2><p class="text-muted mb-0">Revenue, expense and profitability trends, top-selling products and exportable reports.</p></div></div>
+    </div>
+  </div>
+</section>
+{% include "public/_cta.html" %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base/app.html" %}
+{% block title %}Organizations | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}theme-business{% endblock %}
+{% block content %}
+<div class="nx-dashboard-heading nx-list-page-heading">
+  <div><div class="nx-eyebrow nx-eyebrow-blue">Workspace directory</div><h1>Organizations</h1><p>Manage the organizations connected to your account.</p></div>
+  <a class="btn btn-primary" href="{% url 'organizations:create' %}">{% include "components/_lucide_icon.html" with icon_name="plus" icon_size=17 %}<span>New organization</span></a>
+</div>
+<section class="nx-panel nx-organizations-panel">
+  <div class="nx-panel-heading nx-organizations-heading">
+    <div><span class="nx-panel-eyebrow">Organization directory</span><h2>All organizations</h2><p>Only workspaces where you have active membership are listed.</p></div>
+    <form class="nx-table-search" action="{% url 'organizations:list' %}" method="get" role="search">{% include "components/_lucide_icon.html" with icon_name="search" icon_size=16 %}<input type="search" name="q" value="{{ query }}" placeholder="Name, country or email" aria-label="Search organizations"></form>
+  </div>
+  <div class="table-responsive nx-table-responsive"><table class="table nx-dashboard-table align-middle mb-0">
+    <thead><tr><th class="nx-org-column">Organization</th><th>Product</th><th>Status</th><th>Contact</th><th>Updated</th><th class="text-end">Action</th></tr></thead>
+    <tbody>
+      {% for organization in organizations %}
+      <tr>
+        <td><div class="nx-org-cell">{% if organization.logo %}<img class="nx-org-logo" src="{{ organization.logo.url }}" alt="" width="38" height="38">{% else %}<span class="nx-org-logo nx-org-logo-initial">{{ organization.name|first|upper }}</span>{% endif %}<div class="nx-org-name-wrap"><a class="nx-org-name" href="{% url 'organizations:detail' organization.pk %}">{{ organization.name }}</a><span class="nx-org-meta">{% if active_organization.pk == organization.pk %}Current workspace{% else %}Created {{ organization.created_at|date:"M j, Y" }}{% endif %}</span></div></div></td>
+        <td><span class="nx-product-badge {% if organization.organization_type == 'sme' %}nx-product-business{% else %}nx-product-impact{% endif %}"><span></span>{{ organization.get_organization_type_display }}</span></td>
+        <td><span class="nx-status-pill {% if organization.status == 'active' %}nx-status-pill-active{% elif organization.status == 'suspended' %}nx-status-pill-paused{% else %}nx-status-pill-closed{% endif %}"><span></span>{{ organization.get_status_display }}</span></td>
+        <td><span class="nx-org-contact">{{ organization.email|default:organization.country|default:"No contact details" }}</span></td>
+        <td><span class="nx-table-strong">{{ organization.updated_at|date:"M j, Y" }}</span></td>
+        <td class="text-end"><a class="nx-row-action" href="{% url 'organizations:detail' organization.pk %}" aria-label="Open {{ organization.name }}">{% include "components/_lucide_icon.html" with icon_name="arrow-up-right" icon_size=17 %}</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6"><div class="nx-table-empty">{% if query %}<strong>No organizations match “{{ query }}”</strong><span>Try another organization name, country or email.</span>{% else %}<strong>No organizations yet</strong><span>Create an organization or accept an invitation to see it here.</span><a class="btn btn-primary btn-sm" href="{% url 'organizations:create' %}">{% include "components/_lucide_icon.html" with icon_name="plus" icon_size=16 %}Create organization</a>{% endif %}</div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

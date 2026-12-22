@@ -1,0 +1,56 @@
+from django.contrib import admin
+
+from .models import Subscription, SubscriptionHistory, SubscriptionPlan
+
+
+@admin.register(SubscriptionPlan)
+class SubscriptionPlanAdmin(admin.ModelAdmin):
+    list_display = (
+        "name", "slug", "sort_order", "monthly_price", "annual_price", "currency_code", "is_active",
+    )
+    list_filter = ("is_active",)
+    search_fields = ("name", "slug", "description")
+    prepopulated_fields = {"slug": ("name",)}
+
+
+class SubscriptionHistoryInline(admin.TabularInline):
+    model = SubscriptionHistory
+    extra = 0
+    can_delete = False
+    readonly_fields = tuple(field.name for field in SubscriptionHistory._meta.fields)
+    fields = ("event_type", "previous_plan", "new_plan", "previous_status", "new_status", "actor", "created_at")
+
+
+@admin.register(Subscription)
+class SubscriptionAdmin(admin.ModelAdmin):
+    list_display = ("organization", "plan", "status", "billing_cycle", "started_at", "trial_expires_at")
+    list_filter = ("status", "billing_cycle")
+    search_fields = ("organization__name", "plan__name")
+    readonly_fields = tuple(field.name for field in Subscription._meta.fields)
+    inlines = (SubscriptionHistoryInline,)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(SubscriptionHistory)
+class SubscriptionHistoryAdmin(admin.ModelAdmin):
+    list_display = ("subscription", "event_type", "previous_plan", "new_plan", "actor", "created_at")
+    list_filter = ("event_type", "created_at")
+    search_fields = ("subscription__organization__name", "actor__email")
+    readonly_fields = tuple(field.name for field in SubscriptionHistory._meta.fields)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

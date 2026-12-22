@@ -1,0 +1,11 @@
+{% extends "base/app.html" %}
+{% block title %}{% if project %}Edit project{% else %}New project{% endif %} | {{ organization.name }} | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}theme-impact{% endblock %}
+{% block content %}
+<div class="nx-page-header"><div><span class="small text-uppercase text-primary fw-semibold">Nexalix Impact · {{ organization.name }}</span><h1>{% if project %}Edit project{% else %}Create a project{% endif %}</h1><p class="text-muted mb-0 mt-1">Keep project details and timelines in this NGO workspace.</p></div><a class="btn btn-outline-secondary" href="{% if project %}{% url 'impact_projects:detail' organization.pk project.pk %}{% else %}{% url 'impact_projects:list' organization.pk %}{% endif %}">Cancel</a></div>
+<div class="row"><div class="col-lg-9 col-xl-8"><section class="card border-0 shadow-sm"><div class="card-body p-4"><form method="post" novalidate>{% csrf_token %}{% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+  {% include "components/_form_field.html" with field=form.name %}<div class="row"><div class="col-md-4">{% include "components/_form_field.html" with field=form.code %}</div><div class="col-md-8">{% include "components/_form_field.html" with field=form.summary %}</div></div>
+  {% include "components/_form_field.html" with field=form.description %}<div class="row"><div class="col-md-4">{% include "components/_form_field.html" with field=form.status %}</div><div class="col-md-4">{% include "components/_form_field.html" with field=form.start_date %}</div><div class="col-md-4">{% include "components/_form_field.html" with field=form.end_date %}</div></div>
+  <button type="submit" class="btn btn-primary">{% if project %}Save project{% else %}Create project{% endif %}</button> <a class="btn btn-ghost" href="{% if project %}{% url 'impact_projects:detail' organization.pk project.pk %}{% else %}{% url 'impact_projects:list' organization.pk %}{% endif %}">Cancel</a>
+</form></div></section></div></div>
+{% endblock %}

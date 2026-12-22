@@ -1,0 +1,68 @@
+{% extends "base/app.html" %}
+{% block title %}SME dashboard | {{ organization.name }}{% endblock %}
+{% block body_class %}theme-business nx-dashboard-page nx-client-dashboard{% endblock %}
+{% block content %}
+<div class="nx-dashboard-heading">
+  <div>
+    <div class="nx-eyebrow nx-eyebrow-blue"><span class="nx-status-dot nx-status-dot-blue"></span>Nexalix Business</div>
+    <h1>{{ organization.name }}</h1>
+    <p>Your business operations at a glance.</p>
+  </div>
+  <div class="nx-dashboard-heading-actions">
+    <div class="nx-active-workspace-pill"><span class="nx-status-dot"></span>SME workspace</div>
+    {% if can_create_invoice %}<a class="btn btn-primary" href="{% url 'business_invoicing:create' organization.pk %}">{% include "components/_lucide_icon.html" with icon_name="plus" icon_size=17 %}<span>New invoice</span></a>{% endif %}
+  </div>
+</div>
+
+<section class="nx-kpi-grid" aria-label="Business metrics">
+  <article class="nx-kpi-card"><div class="nx-kpi-top"><span class="nx-kpi-icon nx-kpi-icon-blue">{% include "components/_lucide_icon.html" with icon_name="user" icon_size=19 %}</span><span class="nx-kpi-context">Customer records</span></div><div class="nx-kpi-value">{% if can_view_customers %}{{ customer_count }}{% else %}—{% endif %}</div><div class="nx-kpi-label">Customers</div><div class="nx-kpi-foot">{% if can_view_customers %}In this organization{% else %}Requires customer access{% endif %}</div></article>
+  <article class="nx-kpi-card"><div class="nx-kpi-top"><span class="nx-kpi-icon nx-kpi-icon-purple">{% include "components/_lucide_icon.html" with icon_name="billing" icon_size=19 %}</span><span class="nx-kpi-context">Issued invoices</span></div><div class="nx-kpi-value">{% if can_view_invoices %}{{ open_invoice_count }}{% else %}—{% endif %}</div><div class="nx-kpi-label">Open invoices</div><div class="nx-kpi-foot">{% if can_view_invoices %}Awaiting full payment{% else %}Requires invoicing access{% endif %}</div></article>
+  <article class="nx-kpi-card"><div class="nx-kpi-top"><span class="nx-kpi-icon nx-kpi-icon-amber">{% include "components/_lucide_icon.html" with icon_name="calendar" icon_size=19 %}</span><span class="nx-kpi-context">Past due</span></div><div class="nx-kpi-value">{% if can_view_invoices %}{{ overdue_invoice_count }}{% else %}—{% endif %}</div><div class="nx-kpi-label">Overdue invoices</div><div class="nx-kpi-foot">{% if can_view_invoices %}Open invoices past their due date{% else %}Requires invoicing access{% endif %}</div></article>
+  <article class="nx-kpi-card"><div class="nx-kpi-top"><span class="nx-kpi-icon nx-kpi-icon-green">{% include "components/_lucide_icon.html" with icon_name="organizations" icon_size=19 %}</span><span class="nx-kpi-context">Supplier records</span></div><div class="nx-kpi-value">{% if can_view_suppliers %}{{ supplier_count }}{% else %}—{% endif %}</div><div class="nx-kpi-label">Suppliers</div><div class="nx-kpi-foot">{% if can_view_suppliers %}In this organization{% else %}Requires supplier access{% endif %}</div></article>
+  <article class="nx-kpi-card"><div class="nx-kpi-top"><span class="nx-kpi-icon nx-kpi-icon-purple">{% include "components/_lucide_icon.html" with icon_name="inventory" icon_size=19 %}</span><span class="nx-kpi-context">Supplier delivery tracking</span></div><div class="nx-kpi-value">{% if can_view_suppliers %}{{ open_purchase_order_count }}{% else %}—{% endif %}</div><div class="nx-kpi-label">Open purchase orders</div><div class="nx-kpi-foot">{% if can_view_suppliers %}Ordered or partially received{% else %}Requires supplier access{% endif %}</div></article>
+  <article class="nx-kpi-card"><div class="nx-kpi-top"><span class="nx-kpi-icon nx-kpi-icon-amber">{% include "components/_lucide_icon.html" with icon_name="inventory" icon_size=19 %}</span><span class="nx-kpi-context">Stock control</span></div><div class="nx-kpi-value">{% if can_view_inventory %}{{ low_stock_count }}{% else %}—{% endif %}</div><div class="nx-kpi-label">Low stock products</div><div class="nx-kpi-foot">{% if can_view_inventory %}Of {{ product_count }} active products{% else %}Requires inventory access{% endif %}</div></article>
+</section>
+
+<div class="nx-dashboard-grid nx-dashboard-grid-top">
+  <section class="nx-panel" aria-labelledby="invoice-activity-title">
+    <div class="nx-panel-heading"><div><span class="nx-panel-eyebrow">Invoicing</span><h2 id="invoice-activity-title">Invoice activity</h2><p>Invoices issued over the last six months</p></div><span class="nx-chart-period">Last 6 months</span></div>
+    {% if can_view_invoices %}
+    <div class="nx-month-chart" role="img" aria-label="Monthly issued invoice counts">
+      {% for month in invoice_activity %}<div class="nx-month-chart-column"><span class="nx-month-chart-value">{{ month.count }}</span><div class="nx-month-chart-track"><span style="height: {{ month.height }}%"></span></div><span class="nx-month-chart-label">{{ month.label }}</span></div>{% endfor %}
+    </div>
+    {% else %}<div class="nx-dashboard-notice">You don’t have permission to view invoice activity.</div>{% endif %}
+  </section>
+  <section class="nx-panel nx-quick-actions-panel">
+    <div class="nx-panel-heading nx-panel-heading-tight"><div><span class="nx-panel-eyebrow">Business tools</span><h2>Quick actions</h2></div></div>
+    <div class="nx-quick-actions nx-quick-actions-single">
+      {% if can_create_invoice %}<a class="nx-quick-action" href="{% url 'business_invoicing:create' organization.pk %}"><span class="nx-quick-icon nx-quick-icon-blue">{% include "components/_lucide_icon.html" with icon_name="billing" icon_size=18 %}</span><span><strong>Create an invoice</strong><small>Bill a customer</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-right" icon_size=16 icon_class="nx-quick-arrow" %}</a>{% endif %}
+      {% if can_view_customers %}<a class="nx-quick-action" href="{% url 'business_customers:list' organization.pk %}"><span class="nx-quick-icon nx-quick-icon-purple">{% include "components/_lucide_icon.html" with icon_name="user" icon_size=18 %}</span><span><strong>Manage customers</strong><small>View customer records</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-right" icon_size=16 icon_class="nx-quick-arrow" %}</a>{% endif %}
+      {% if can_create_supplier %}<a class="nx-quick-action" href="{% url 'business_suppliers:create' organization.pk %}"><span class="nx-quick-icon nx-quick-icon-amber">{% include "components/_lucide_icon.html" with icon_name="organizations" icon_size=18 %}</span><span><strong>Add a supplier</strong><small>Record a business partner</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-right" icon_size=16 icon_class="nx-quick-arrow" %}</a>{% endif %}
+      {% if can_view_suppliers and not can_create_supplier %}<a class="nx-quick-action" href="{% url 'business_suppliers:list' organization.pk %}"><span class="nx-quick-icon nx-quick-icon-amber">{% include "components/_lucide_icon.html" with icon_name="organizations" icon_size=18 %}</span><span><strong>Manage suppliers</strong><small>View supplier records</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-right" icon_size=16 icon_class="nx-quick-arrow" %}</a>{% endif %}
+      {% if can_create_purchase_order %}<a class="nx-quick-action" href="{% url 'business_suppliers:purchase_order_create' organization.pk %}"><span class="nx-quick-icon nx-quick-icon-purple">{% include "components/_lucide_icon.html" with icon_name="inventory" icon_size=18 %}</span><span><strong>Create a purchase order</strong><small>{{ open_purchase_order_count }} orders awaiting delivery</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-right" icon_size=16 icon_class="nx-quick-arrow" %}</a>{% elif can_view_suppliers %}<a class="nx-quick-action" href="{% url 'business_suppliers:purchase_orders' organization.pk %}"><span class="nx-quick-icon nx-quick-icon-purple">{% include "components/_lucide_icon.html" with icon_name="inventory" icon_size=18 %}</span><span><strong>View purchase orders</strong><small>{{ open_purchase_order_count }} orders awaiting delivery</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-right" icon_size=16 icon_class="nx-quick-arrow" %}</a>{% endif %}
+      {% if can_view_inventory %}<a class="nx-quick-action" href="{% url 'business_inventory:list' organization.pk %}"><span class="nx-quick-icon nx-quick-icon-green">{% include "components/_lucide_icon.html" with icon_name="inventory" icon_size=18 %}</span><span><strong>Open inventory</strong><small>{{ low_stock_count }} products at or below reorder level</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-right" icon_size=16 icon_class="nx-quick-arrow" %}</a>{% endif %}
+      {% if can_view_finance %}<a class="nx-quick-action" href="{% url 'business_finance:list' organization.pk %}"><span class="nx-quick-icon nx-quick-icon-green">{% include "components/_lucide_icon.html" with icon_name="analytics" icon_size=18 %}</span><span><strong>Open finance</strong><small>Review income and expenses</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-right" icon_size=16 icon_class="nx-quick-arrow" %}</a>{% endif %}
+      {% if can_view_team %}<a class="nx-quick-action" href="{% url 'memberships:team' organization.pk %}"><span class="nx-quick-icon nx-quick-icon-amber">{% include "components/_lucide_icon.html" with icon_name="users" icon_size=18 %}</span><span><strong>Manage your team</strong><small>Members and roles</small></span>{% include "components/_lucide_icon.html" with icon_name="chevron-right" icon_size=16 icon_class="nx-quick-arrow" %}</a>{% endif %}
+      {% if not can_create_invoice and not can_view_customers and not can_view_finance and not can_view_team and not can_view_suppliers and not can_view_inventory %}<div class="nx-dashboard-notice">No additional tools are available for your role.</div>{% endif %}
+    </div>
+  </section>
+</div>
+
+<div class="nx-dashboard-grid nx-dashboard-grid-bottom">
+  <section class="nx-panel nx-organizations-panel">
+    <div class="nx-panel-heading nx-panel-heading-tight"><div><span class="nx-panel-eyebrow">Recent records</span><h2>Latest invoices</h2></div>{% if can_view_invoices %}<a class="nx-link-button" href="{% url 'business_invoicing:list' organization.pk %}">All invoices{% include "components/_lucide_icon.html" with icon_name="arrow-right" icon_size=15 %}</a>{% endif %}</div>
+    {% if can_view_invoices %}
+    <div class="table-responsive nx-table-responsive"><table class="table nx-dashboard-table align-middle mb-0"><thead><tr><th>Invoice</th><th>Customer</th><th>Status</th><th class="text-end">Amount</th></tr></thead><tbody>
+      {% for invoice in recent_invoices %}<tr><td><a class="nx-org-name" href="{% url 'business_invoicing:detail' organization.pk invoice.pk %}">{{ invoice.invoice_number }}</a><span class="nx-org-meta d-block">{{ invoice.created_at|date:"M j, Y" }}</span></td><td>{{ invoice.customer_name }}</td><td><span class="nx-subscription-status nx-status-{{ invoice.status }}">{{ invoice.get_status_display }}</span></td><td class="text-end"><span class="nx-table-strong">{{ invoice.currency_code }} {{ invoice.total_amount|floatformat:2 }}</span></td></tr>
+      {% empty %}<tr><td colspan="4"><div class="nx-table-empty"><strong>No invoices yet</strong><span>Create an invoice to start tracking receivables.</span></div></td></tr>{% endfor %}
+    </tbody></table></div>
+    {% else %}<div class="nx-dashboard-notice">You don’t have permission to view invoices.</div>{% endif %}
+  </section>
+  <section class="nx-panel nx-organizations-panel">
+    <div class="nx-panel-heading nx-panel-heading-tight"><div><span class="nx-panel-eyebrow">Ledger</span><h2>Recent transactions</h2></div>{% if can_view_finance %}<a class="nx-link-button" href="{% url 'business_finance:list' organization.pk %}">Open finance{% include "components/_lucide_icon.html" with icon_name="arrow-right" icon_size=15 %}</a>{% endif %}</div>
+    {% if can_view_finance %}
+    <div class="nx-dashboard-transaction-list">{% for transaction in recent_transactions %}<div class="nx-dashboard-transaction"><span class="nx-dashboard-transaction-icon {% if transaction.kind == 'income' %}nx-income-icon{% else %}nx-expense-icon{% endif %}">{% include "components/_lucide_icon.html" with icon_name="analytics" icon_size=16 %}</span><div class="nx-dashboard-transaction-copy"><strong>{{ transaction.description }}</strong><small>{{ transaction.transaction_date|date:"M j, Y" }} · {{ transaction.get_kind_display }}</small></div><span class="nx-dashboard-transaction-amount">{{ transaction.currency_code }} {{ transaction.amount|floatformat:2 }}</span></div>{% empty %}<div class="nx-table-empty"><strong>No transactions yet</strong><span>Posted income and expenses will appear here.</span></div>{% endfor %}</div>
+    {% else %}<div class="nx-dashboard-notice">You don’t have permission to view finance records.</div>{% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base/app.html" %}
+{% block title %}Team | {{ organization.name }} | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1>Team</h1>
+    <p class="text-muted mb-0 mt-1">Members of {{ organization.name }}.</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'organizations:detail' organization.pk %}">Back to organization</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <section class="card border-0 shadow-sm">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead><tr><th class="ps-4">Member</th><th>Role</th><th>Joined</th><th class="text-end pe-4">Access</th></tr></thead>
+            <tbody>
+              {% for membership in memberships %}
+              <tr>
+                <td class="ps-4"><div class="fw-semibold">{{ membership.user.display_name }}</div><div class="small text-muted">{{ membership.user.email }}</div></td>
+                <td>
+                  {% if can_assign_roles and not membership.is_owner %}
+                  <form method="post" action="{% url 'memberships:change_member_role' organization.pk membership.pk %}" class="d-flex gap-2">
+                    {% csrf_token %}
+                    {{ membership.role_form.role }}
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                  </form>
+                  {% else %}<span class="badge {% if membership.is_owner %}text-bg-primary{% else %}text-bg-light{% endif %}">{{ membership.display_role }}</span>{% endif %}
+                </td>
+                <td>{{ membership.joined_at|date:"j M Y" }}</td>
+                <td class="text-end pe-4">
+                  {% if can_manage and not membership.is_owner %}
+                  <form class="d-inline" method="post" action="{% url 'memberships:remove_member' organization.pk membership.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger ms-2">Remove</button>
+                  </form>
+                  {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td class="p-4 text-muted" colspan="4">No active members yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-4">
+    {% if can_invite %}
+      <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h2 class="h5 mb-2">Invite a team member</h2>
+          <p class="small text-muted">The invitation expires in seven days and can only be accepted by the invited email address.</p>
+          <form method="post" action="{% url 'memberships:invite_member' organization.pk %}" novalidate>
+            {% csrf_token %}
+            {% for error in invitation_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+            {% include "components/_form_field.html" with field=invitation_form.email %}
+            {% include "components/_form_field.html" with field=invitation_form.role %}
+            <button type="submit" class="btn btn-primary w-100">Send invitation</button>
+          </form>
+        </div>
+      </section>
+      {% if can_manage and pending_invitations %}
+      <section class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="h5 mb-3">Pending invitations</h2>
+          {% for invitation in pending_invitations %}
+          <div class="d-flex justify-content-between align-items-start gap-2 {% if not forloop.last %}border-bottom pb-3 mb-3{% endif %}">
+            <div class="min-w-0"><div class="fw-semibold text-break">{{ invitation.email }}</div><div class="small text-muted">{{ invitation.role.name|default:"Staff" }} · Expires {{ invitation.expires_at|date:"j M Y" }}</div></div>
+            <form method="post" action="{% url 'memberships:revoke_invitation' organization.pk invitation.pk %}">
+              {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-secondary">Revoke</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    {% else %}
+      <section class="card border-0 shadow-sm"><div class="card-body p-4"><h2 class="h5">Membership access</h2><p class="text-muted mb-0">Your membership is active. Organization invitations and member changes are managed by the organization owner.</p></div></section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

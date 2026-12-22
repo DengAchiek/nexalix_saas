@@ -1,0 +1,7 @@
+{% extends "base/app.html" %}
+{% block title %}{% if objective %}Edit objective{% else %}Add objective{% endif %} | {{ project.name }}{% endblock %}
+{% block body_class %}theme-impact{% endblock %}
+{% block content %}
+<div class="nx-page-header"><div><span class="small text-uppercase text-primary fw-semibold">{{ organization.name }} · {{ project.name }}</span><h1>{% if objective %}Edit objective{% else %}Add an objective{% endif %}</h1><p class="text-muted mb-0 mt-1">Record an outcome and its current delivery progress.</p></div><a class="btn btn-outline-secondary" href="{% url 'impact_projects:detail' organization.pk project.pk %}">Cancel</a></div>
+<div class="row"><div class="col-lg-8"><section class="card border-0 shadow-sm"><div class="card-body p-4"><form method="post" novalidate>{% csrf_token %}{% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}{% include "components/_form_field.html" with field=form.title %}{% include "components/_form_field.html" with field=form.description %}<div class="row"><div class="col-md-4">{% include "components/_form_field.html" with field=form.status %}</div><div class="col-md-4">{% include "components/_form_field.html" with field=form.progress_percent %}</div><div class="col-md-4">{% include "components/_form_field.html" with field=form.target_date %}</div></div><button class="btn btn-primary" type="submit">Save objective</button></form></div></section></div></div>
+{% endblock %}

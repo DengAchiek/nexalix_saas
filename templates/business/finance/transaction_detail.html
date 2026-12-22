@@ -1,0 +1,36 @@
+{% extends "base/app.html" %}
+{% block title %}{{ transaction.description }} | Finance | {{ organization.name }}{% endblock %}
+{% block body_class %}theme-business{% endblock %}
+{% block content %}
+<div class="nx-page-header">
+  <div><span class="small text-uppercase text-primary fw-semibold">Finance entry</span><h1>{{ transaction.description }}</h1><p class="text-muted mb-0 mt-1">{{ transaction.transaction_date|date:"j F Y" }} · {{ transaction.get_kind_display }}</p></div>
+  <div class="d-flex gap-2"><a class="btn btn-outline-secondary" href="{% url 'business_finance:list' organization.pk %}">All transactions</a>{% if can_reverse %}<form method="post" action="{% url 'business_finance:transaction_reverse' organization.pk transaction.pk %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit" data-confirm="Post an equal and opposite ledger entry to reverse this transaction?">Reverse entry</button></form>{% endif %}</div>
+</div>
+{% if transaction.reversal_of %}<div class="alert alert-warning">This is a reversal of <a href="{% url 'business_finance:transaction_detail' organization.pk transaction.reversal_of.pk %}">{{ transaction.reversal_of.description }}</a>.</div>{% endif %}
+{% if reversal_entry %}<div class="alert alert-secondary">This entry was reversed by <a href="{% url 'business_finance:transaction_detail' organization.pk reversal_entry.pk %}">{{ reversal_entry.description }}</a> on {{ reversal_entry.transaction_date|date:"j M Y" }}.</div>{% endif %}
+{% if invoice_payment %}<div class="alert alert-info">Invoice payment for <a href="{% url 'business_invoicing:detail' organization.pk invoice_payment.invoice.pk %}">{{ invoice_payment.invoice.invoice_number }}</a>{% if invoice_payment.reversal_transaction %} · Payment reversed; invoice balance was recalculated.{% endif %}</div>{% endif %}
+<div class="row g-4">
+  <div class="col-lg-7"><section class="card border-0 shadow-sm"><div class="card-body p-4">
+    <h2 class="h5 mb-3">Ledger details</h2>
+    <dl class="row mb-0">
+      <dt class="col-sm-4 text-muted fw-normal">Type</dt><dd class="col-sm-8">{{ transaction.get_kind_display }}{% if transaction.is_reversal %} · Reversal{% endif %}</dd>
+      <dt class="col-sm-4 text-muted fw-normal">Amount</dt><dd class="col-sm-8 fw-semibold">{{ transaction.currency_code }} {{ transaction.amount|floatformat:2 }}</dd>
+      <dt class="col-sm-4 text-muted fw-normal">Date</dt><dd class="col-sm-8">{{ transaction.transaction_date|date:"j M Y" }}</dd>
+      <dt class="col-sm-4 text-muted fw-normal">Branch</dt><dd class="col-sm-8">{{ transaction.branch.name|default:"Organization-wide" }}</dd>
+      <dt class="col-sm-4 text-muted fw-normal">Reference</dt><dd class="col-sm-8">{{ transaction.reference|default:"—" }}</dd>
+      <dt class="col-sm-4 text-muted fw-normal">Description</dt><dd class="col-sm-8">{{ transaction.description }}</dd>
+      <dt class="col-sm-4 text-muted fw-normal">Recorded by</dt><dd class="col-sm-8">{% if transaction.created_by %}{{ transaction.created_by.display_name }}{% else %}System{% endif %}</dd>
+      <dt class="col-sm-4 text-muted fw-normal">Recorded at</dt><dd class="col-sm-8">{{ transaction.created_at|date:"j M Y, H:i" }}</dd>
+    </dl>
+  </div></section></div>
+  {% if expense %}<div class="col-lg-5"><section class="card border-0 shadow-sm"><div class="card-body p-4">
+    <h2 class="h5 mb-3">Expense details</h2>
+    <dl class="row mb-0">
+      <dt class="col-sm-5 text-muted fw-normal">Category</dt><dd class="col-sm-7">{{ expense.category.name }}</dd>
+      <dt class="col-sm-5 text-muted fw-normal">Payee</dt><dd class="col-sm-7">{{ expense.payee_name|default:"—" }}</dd>
+      <dt class="col-sm-5 text-muted fw-normal">Receipt</dt><dd class="col-sm-7">{{ expense.receipt_reference|default:"—" }}</dd>
+      <dt class="col-sm-5 text-muted fw-normal">Notes</dt><dd class="col-sm-7">{{ expense.notes|default:"—"|linebreaksbr }}</dd>
+    </dl>
+  </div></section></div>{% endif %}
+</div>
+{% endblock %}

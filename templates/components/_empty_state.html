@@ -1,0 +1,6 @@
+{% comment %} Usage: {% include "components/_empty_state.html" with icon="bi-inbox" title="..." text="..." %} {% endcomment %}
+<div class="nx-card nx-empty">
+  <span class="nx-icon"><i class="bi {{ icon|default:'bi-inbox' }}"></i></span>
+  <h2 class="h5">{{ title }}</h2>
+  {% if text %}<p class="text-muted mb-0 mx-auto" style="max-width: 32rem">{{ text }}</p>{% endif %}
+</div>

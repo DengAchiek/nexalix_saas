@@ -1,0 +1,27 @@
+{% extends "base/public.html" %}
+{% block title %}Pricing | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block content %}
+{% include "public/_page_hero.html" with eyebrow="Pricing" title="Plans for every stage of growth" lead="Monthly and annual subscriptions, with a free trial to get started." %}
+<section class="nx-section">
+  <div class="container">
+    <div class="row g-4 justify-content-center">
+      {% for plan in plans %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="nx-card nx-card-top text-center">
+          <h2 class="h5 mb-2">{{ plan.name }}</h2>
+          <p class="text-muted small mb-3">{{ plan.description|default:"Plan details are being prepared." }}</p>
+          <p class="text-muted small mb-1">Monthly: {% if plan.monthly_price != None and plan.currency_code %}{{ plan.currency_code }} {{ plan.monthly_price }}{% else %}To be announced{% endif %}</p>
+          <p class="text-muted small mb-3">Annual: {% if plan.annual_price != None and plan.currency_code %}{{ plan.currency_code }} {{ plan.annual_price }}{% else %}To be announced{% endif %}</p>
+          <a class="btn btn-ghost w-100" href="{% url 'website:contact' %}">Ask about this plan</a>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12"><p class="text-muted text-center">Subscription plans are being prepared.</p></div>
+      {% endfor %}
+    </div>
+    <div class="nx-note mt-5 mx-auto" style="max-width: 44rem">
+      <i class="bi bi-info-circle me-2"></i>Plan prices, user limits and storage limits have not been published yet. Please contact us for current information.
+    </div>
+  </div>
+</section>
+{% endblock %}

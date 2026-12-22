@@ -1,0 +1,7 @@
+{% extends "base/app.html" %}
+{% block title %}Record stock movement | {{ product.name }}{% endblock %}
+{% block body_class %}theme-business{% endblock %}
+{% block content %}
+<div class="nx-page-header"><div><span class="small text-uppercase text-primary fw-semibold">{{ organization.name }} · {{ product.name }}</span><h1>Record stock movement</h1><p class="text-muted mb-0 mt-1">Current stock: {{ product.stock_on_hand|floatformat:3 }} {{ product.unit }}. Stock-out entries cannot exceed this amount.</p></div><a class="btn btn-outline-secondary" href="{% url 'business_inventory:detail' organization.pk product.pk %}">Cancel</a></div>
+<div class="row"><div class="col-lg-7"><section class="card border-0 shadow-sm"><div class="card-body p-4"><form method="post" novalidate>{% csrf_token %}{% for error in form.non_field_errors %}<div class="alert alert-danger">{{ error }}</div>{% endfor %}<div class="alert alert-info">Stock entries are permanent ledger records. Use a manual in/out movement to correct an earlier entry.</div>{% include "components/_form_field.html" with field=form.kind %}{% include "components/_form_field.html" with field=form.quantity %}{% include "components/_form_field.html" with field=form.reference %}{% include "components/_form_field.html" with field=form.notes %}<button class="btn btn-primary" type="submit">Record movement</button></form></div></section></div></div>
+{% endblock %}

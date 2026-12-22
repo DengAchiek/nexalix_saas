@@ -1,0 +1,85 @@
+{% extends "base/app.html" %}
+{% block title %}Customers | {{ organization.name }} | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}theme-business{% endblock %}
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <span class="small text-uppercase text-primary fw-semibold">{{ organization.name }}</span>
+    <h1>Customers</h1>
+    <p class="text-muted mb-0 mt-1">Customer contacts and account details for this business.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'organizations:business_profile' organization.pk %}">Business setup</a>
+    <a class="btn btn-outline-primary" href="{% url 'business_finance:list' organization.pk %}">Finance</a>
+    <a class="btn btn-outline-secondary" href="{% url 'business_customers:export' organization.pk %}?q={{ query|urlencode }}&category={{ selected_category|urlencode }}&status={{ selected_status|urlencode }}"><i class="bi bi-download me-1"></i>Export CSV</a>
+    {% if can_create_customer %}<a class="btn btn-primary" href="{% url 'business_customers:create' organization.pk %}"><i class="bi bi-plus-lg me-1"></i>Add customer</a>{% endif %}
+  </div>
+</div>
+
+<section class="card border-0 shadow-sm mb-4">
+  <div class="card-body p-3">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-6 col-lg-5">
+        <label class="form-label" for="customer-search">Search customers</label>
+        <input id="customer-search" class="form-control" type="search" name="q" value="{{ query }}" placeholder="Name, email, phone, category">
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <label class="form-label" for="customer-category">Category</label>
+        <select class="form-control" id="customer-category" name="category">
+          <option value="">All categories</option>
+          {% for category in categories %}<option value="{{ category }}" {% if category == selected_category %}selected{% endif %}>{{ category }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-6 col-md-2">
+        <label class="form-label" for="customer-status">Status</label>
+        <select class="form-control" id="customer-status" name="status">
+          <option value="">All statuses</option>
+          <option value="active" {% if selected_status == "active" %}selected{% endif %}>Active</option>
+          <option value="inactive" {% if selected_status == "inactive" %}selected{% endif %}>Inactive</option>
+        </select>
+      </div>
+      <div class="col-md-1 d-grid"><button class="btn btn-outline-primary" type="submit">Filter</button></div>
+    </form>
+  </div>
+</section>
+
+<section class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th class="ps-4">Customer</th><th>Type</th><th>Category</th><th>Status</th><th>Updated</th><th class="text-end pe-4">Actions</th></tr></thead>
+        <tbody>
+          {% for customer in customers %}
+          <tr>
+            <td class="ps-4"><a class="fw-semibold text-decoration-none" href="{% url 'business_customers:detail' organization.pk customer.pk %}">{{ customer.name }}</a><div class="small text-muted">{{ customer.email|default:customer.phone_number|default:"No contact details" }}</div></td>
+            <td>{{ customer.get_customer_type_display }}</td>
+            <td>{{ customer.category|default:"—" }}</td>
+            <td><span class="badge {% if customer.status == 'active' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ customer.get_status_display }}</span></td>
+            <td>{{ customer.updated_at|date:"j M Y" }}</td>
+            <td class="text-end pe-4">
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'business_customers:detail' organization.pk customer.pk %}">View</a>
+              {% if can_update_customer %}<a class="btn btn-sm btn-outline-primary" href="{% url 'business_customers:update' organization.pk customer.pk %}">Edit</a>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="p-5 text-center">
+            <div class="text-muted mb-3">{% if query or selected_category or selected_status %}No customers match these filters.{% else %}No customers have been added yet.{% endif %}</div>
+            {% if can_create_customer and not query and not selected_category and not selected_status %}<a class="btn btn-primary" href="{% url 'business_customers:create' organization.pk %}">Add the first customer</a>{% endif %}
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{% if is_paginated %}
+<nav class="d-flex align-items-center justify-content-between mt-3" aria-label="Customer pages">
+  <span class="small text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  <div class="btn-group">
+    {% if page_obj.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}&q={{ query|urlencode }}&category={{ selected_category|urlencode }}&status={{ selected_status|urlencode }}">Previous</a>{% endif %}
+    {% if page_obj.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.next_page_number }}&q={{ query|urlencode }}&category={{ selected_category|urlencode }}&status={{ selected_status|urlencode }}">Next</a>{% endif %}
+  </div>
+</nav>
+{% endif %}
+{% endblock %}

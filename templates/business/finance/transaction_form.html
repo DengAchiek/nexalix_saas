@@ -1,0 +1,28 @@
+{% extends "base/app.html" %}
+{% block title %}Record transaction | {{ organization.name }} | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}theme-business{% endblock %}
+{% block content %}
+<div class="nx-page-header">
+  <div><span class="small text-uppercase text-primary fw-semibold">{{ organization.name }}</span><h1>Record transaction</h1><p class="text-muted mb-0 mt-1">Entries post to the ledger when saved and cannot be edited.</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'business_finance:list' organization.pk %}">Back to finance</a>
+</div>
+<div class="row"><div class="col-lg-9 col-xl-8">
+  <section class="card border-0 shadow-sm"><div class="card-body p-4">
+    {% if not has_expense_categories %}<div class="alert alert-info" role="status">To record an expense, first <a href="{% url 'business_finance:category_create' organization.pk %}">create an expense category</a>.</div>{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+      <div class="row"><div class="col-md-6">{% include "components/_form_field.html" with field=form.kind %}</div><div class="col-md-6">{% include "components/_form_field.html" with field=form.transaction_date %}</div></div>
+      <div class="row"><div class="col-md-6">{% include "components/_form_field.html" with field=form.amount %}</div><div class="col-md-6">{% include "components/_form_field.html" with field=form.currency_code %}</div></div>
+      {% include "components/_form_field.html" with field=form.description %}
+      <div class="row"><div class="col-md-6">{% include "components/_form_field.html" with field=form.reference %}</div><div class="col-md-6">{% include "components/_form_field.html" with field=form.branch %}</div></div>
+      <hr><h2 class="h6">Expense details</h2><p class="small text-muted">Choose an expense category for expenses. Leave these fields blank for income entries.</p>
+      {% include "components/_form_field.html" with field=form.expense_category %}
+      <div class="row"><div class="col-md-6">{% include "components/_form_field.html" with field=form.payee_name %}</div><div class="col-md-6">{% include "components/_form_field.html" with field=form.receipt_reference %}</div></div>
+      {% include "components/_form_field.html" with field=form.notes %}
+      <button type="submit" class="btn btn-primary">Post transaction</button>
+      <a class="btn btn-ghost" href="{% url 'business_finance:list' organization.pk %}">Cancel</a>
+    </form>
+  </div></section>
+</div></div>
+{% endblock %}
