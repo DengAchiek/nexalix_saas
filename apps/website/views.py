@@ -1,4 +1,4 @@
-"""Public marketing pages. They hold no business data, so no models."""
+"""Public marketing pages and contact enquiries."""
 from django.conf import settings
 from django.contrib import messages
 from django.core.mail import send_mail
@@ -10,6 +10,7 @@ from apps.subscriptions.models import SubscriptionPlan
 
 from .forms import ContactInquiryForm
 
+
 class PublicPage(TemplateView):
     """Template view that marks the active navigation item."""
 
@@ -19,7 +20,7 @@ class PublicPage(TemplateView):
         context = super().get_context_data(**kwargs)
         context["active_nav"] = self.nav
         if self.template_name == "public/home.html":
-            context["contact_form"] = ContactInquiryForm()
+            context["plans"] = SubscriptionPlan.objects.filter(is_active=True).exclude(slug="free-trial")
         return context
 
 
@@ -37,6 +38,12 @@ class ContactView(FormView):
     template_name = "public/contact.html"
     form_class = ContactInquiryForm
     nav = "contact"
+
+    def get_initial(self):
+        initial = super().get_initial()
+        if self.request.GET.get("topic") == "demo":
+            initial["message"] = "I would like to request a Nexalix demonstration."
+        return initial
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

@@ -1,93 +1,132 @@
 {% extends "base/public.html" %}
-{% block title %}{{ nexalix.COMPANY_NAME }} | {{ nexalix.TAGLINE }}{% endblock %}
+{% load static %}
+{% block title %}{{ nexalix.COMPANY_NAME }} | Business and impact workspaces{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/landing.css' %}?v=1">{% endblock %}
 {% block content %}
-<section class="nx-hero">
-  <div class="container">
-    <div class="row align-items-center g-5">
-      <div class="col-lg-9 col-xl-8">
-        <span class="nx-eyebrow mb-3"><i class="bi bi-stars"></i> Personal, SME and NGO workspaces</span>
-        <h1 class="mb-4">Run your organization from <span class="nx-highlight">one intelligent platform.</span></h1>
-        <p class="lead mb-4">Choose a personal, SME or NGO workspace at sign-up. Each account stays in its selected workspace type, with organization data available only through its memberships.</p>
+<div class="nx-landing">
+  <section class="nx-landing-hero">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <span class="nx-landing-kicker"><i class="bi bi-grid" aria-hidden="true"></i> Nexalix workspaces</span>
+          <h1>Manage your business and impact in one platform.</h1>
+          <p class="nx-landing-lead">Bring finance, operations and programme management together in secure workspaces for individuals, businesses and NGOs.</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary nx-landing-btn" href="{% url 'accounts:register' %}">Start free trial <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <a class="btn btn-outline-primary nx-landing-btn" href="{% url 'website:contact' %}?topic=demo">Request a demo</a>
+          </div>
+          <p class="nx-landing-note"><i class="bi bi-calendar-check" aria-hidden="true"></i> 10-day trial for your first subscription</p>
+        </div>
+        <div class="col-lg-6">
+          {% include "public/_dashboard_preview.html" %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="nx-landing-section" id="workspaces">
+    <div class="container">
+      <div class="nx-landing-heading">
+        <span class="nx-landing-kicker">Workspaces</span>
+        <h2>Choose the workspace that fits</h2>
+        <p>Start with the account type that matches your needs.</p>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <article class="nx-landing-card">
+            <span class="nx-landing-icon"><i class="bi bi-person" aria-hidden="true"></i></span>
+            <h3>Nexalix Personal</h3>
+            <p>A private space for your personal account and settings.</p>
+            <a href="{% url 'accounts:register' %}?account_type=personal">Get started <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+          </article>
+        </div>
+        <div class="col-md-4">
+          <article class="nx-landing-card">
+            <span class="nx-landing-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+            <h3>Nexalix Business</h3>
+            <p>Manage finances, invoices, customers and inventory for your SME.</p>
+            <a href="{% url 'website:business' %}">Explore Business <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+          </article>
+        </div>
+        <div class="col-md-4">
+          <article class="nx-landing-card">
+            <span class="nx-landing-icon"><i class="bi bi-globe-europe-africa" aria-hidden="true"></i></span>
+            <h3>Nexalix Impact</h3>
+            <p>Track NGO projects, programme results and donor reports.</p>
+            <a href="{% url 'website:impact' %}">Explore Impact <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="nx-landing-section nx-landing-soft" id="benefits">
+    <div class="container">
+      <div class="nx-landing-heading">
+        <span class="nx-landing-kicker">Everyday work</span>
+        <h2>Stay on top of what matters</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4 nx-landing-benefit"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><h3>See the bigger picture</h3><p>Review financial summaries and programme progress in your workspace.</p></div>
+        <div class="col-md-4 nx-landing-benefit"><i class="bi bi-journal-check" aria-hidden="true"></i><h3>Keep work organized</h3><p>Manage records, track activity and follow important deadlines.</p></div>
+        <div class="col-md-4 nx-landing-benefit"><i class="bi bi-people" aria-hidden="true"></i><h3>Work with your team</h3><p>Give members access based on their responsibilities.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="nx-landing-section" id="pricing">
+    <div class="container">
+      <div class="nx-landing-heading">
+        <span class="nx-landing-kicker">Pricing</span>
+        <h2>Simple monthly plans</h2>
+        <p>Start with a 10-day trial on your first subscription.</p>
+      </div>
+      <div class="row g-3">
+        {% for plan in plans %}
+          <div class="col-6 col-lg-3">
+            <div class="nx-landing-card nx-landing-price">
+              <h3>{{ plan.name }}</h3>
+              {% if plan.monthly_price != None %}
+                <p><strong>{{ plan.currency_code }} {{ plan.monthly_price|floatformat:"-2" }}</strong> <span>/ month</span></p>
+              {% else %}<p>Contact us</p>{% endif %}
+              {% if plan.slug == "enterprise" %}<small>Organizations only</small>{% endif %}
+            </div>
+          </div>
+        {% empty %}
+          <p class="text-muted">Plans are being prepared.</p>
+        {% endfor %}
+      </div>
+      <a class="nx-landing-link mt-3" href="{% url 'website:pricing' %}">View pricing details <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </section>
+
+  <section class="nx-landing-section nx-landing-soft" id="security">
+    <div class="container">
+      <div class="nx-landing-heading">
+        <span class="nx-landing-kicker">Security and control</span>
+        <h2>Built for secure collaboration</h2>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4 nx-landing-benefit"><i class="bi bi-shield-lock" aria-hidden="true"></i><h3>Private workspaces</h3><p>Each organization’s information stays within its own workspace.</p></div>
+        <div class="col-md-4 nx-landing-benefit"><i class="bi bi-person-lock" aria-hidden="true"></i><h3>Role-based access</h3><p>Control who can view and manage organization records.</p></div>
+        <div class="col-md-4 nx-landing-benefit"><i class="bi bi-clock-history" aria-hidden="true"></i><h3>Activity history</h3><p>Review important changes and who made them.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="nx-landing-section" id="contact">
+    <div class="container">
+      <div class="nx-landing-cta">
+        <div>
+          <h2>Need help choosing a workspace?</h2>
+          <p>Talk to our team for a guided demonstration or answers to your questions.</p>
+        </div>
         <div class="d-flex flex-wrap gap-2">
-          <a class="btn btn-accent btn-lg" href="{% url 'accounts:register' %}">Sign up</a>
-          <a class="btn btn-outline-light btn-lg" href="{% url 'website:contact' %}">Request a demo</a>
+          <a class="btn btn-primary nx-landing-btn" href="{% url 'website:contact' %}?topic=demo">Request a demo</a>
+          <a class="btn btn-outline-primary nx-landing-btn" href="{% url 'website:contact' %}">Contact us</a>
         </div>
       </div>
     </div>
-  </div>
-</section>
-
-<section class="nx-section">
-  <div class="container">
-    <div class="text-center mx-auto mb-5" style="max-width: 40rem">
-      <span class="nx-eyebrow nx-eyebrow-blue mb-2">Three separate workspace types</span>
-      <h2>Built for the way your organization works</h2>
-      <p class="text-muted">Select Personal, SME business, or NGO at sign-up. Your account type controls which workspace and organization memberships you can access.</p>
-    </div>
-    <div class="row g-4">
-      <div class="col-lg-6">
-        <div class="nx-card nx-card-hover nx-card-top theme-business">
-          <span class="nx-icon mb-3"><i class="bi bi-graph-up-arrow"></i></span>
-          <h3 class="h4">Nexalix Business</h3>
-          <p class="text-muted">An integrated business management and intelligence platform for small and medium-sized enterprises.</p>
-          <ul class="nx-list mb-4">
-            <li><i class="bi bi-check-circle-fill"></i> Income, expenses and financial summaries</li>
-            <li><i class="bi bi-check-circle-fill"></i> Professional invoices and payment tracking</li>
-            <li><i class="bi bi-check-circle-fill"></i> Customers, suppliers and inventory</li>
-            <li><i class="bi bi-check-circle-fill"></i> Revenue, expense and profitability analytics</li>
-          </ul>
-          <a class="btn btn-primary" href="{% url 'website:business' %}">Explore Nexalix Business</a>
-        </div>
-      </div>
-      <div class="col-lg-6">
-        <div class="nx-card nx-card-hover nx-card-top theme-impact">
-          <span class="nx-icon nx-icon-orange mb-3"><i class="bi bi-globe-europe-africa"></i></span>
-          <h3 class="h4">Nexalix Impact</h3>
-          <p class="text-muted">An integrated programme, project monitoring and development management platform for NGOs.</p>
-          <ul class="nx-list mb-4">
-            <li><i class="bi bi-check-circle-fill"></i> Project and activity management</li>
-            <li><i class="bi bi-check-circle-fill"></i> Indicators, baselines, targets and results</li>
-            <li><i class="bi bi-check-circle-fill"></i> Beneficiary records with strict access control</li>
-            <li><i class="bi bi-check-circle-fill"></i> Programme and donor reporting</li>
-          </ul>
-          <a class="btn btn-accent" href="{% url 'website:impact' %}">Explore Nexalix Impact</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="nx-section nx-section-alt">
-  <div class="container">
-    <div class="text-center mx-auto mb-5" style="max-width: 40rem">
-      <span class="nx-eyebrow nx-eyebrow-blue mb-2">Shared foundation</span>
-      <h2>One secure infrastructure behind both products</h2>
-    </div>
-    <div class="row g-4">
-      <div class="col-md-6 col-lg-3"><div class="nx-card"><span class="nx-icon nx-icon-navy mb-3"><i class="bi bi-buildings"></i></span><h3 class="h6">Organization accounts</h3><p class="text-muted small mb-0">Every organization works in its own isolated space. People can belong to more than one.</p></div></div>
-      <div class="col-md-6 col-lg-3"><div class="nx-card"><span class="nx-icon nx-icon-navy mb-3"><i class="bi bi-person-lock"></i></span><h3 class="h6">Roles and permissions</h3><p class="text-muted small mb-0">Access is granted by role, per organization and per product.</p></div></div>
-      <div class="col-md-6 col-lg-3"><div class="nx-card"><span class="nx-icon nx-icon-navy mb-3"><i class="bi bi-journal-check"></i></span><h3 class="h6">Audit trail</h3><p class="text-muted small mb-0">Important changes are recorded with who made them and when.</p></div></div>
-      <div class="col-md-6 col-lg-3"><div class="nx-card"><span class="nx-icon nx-icon-navy mb-3"><i class="bi bi-bell"></i></span><h3 class="h6">Notifications</h3><p class="text-muted small mb-0">Reminders for invoices, payments, deadlines and reporting periods.</p></div></div>
-    </div>
-  </div>
-</section>
-<div class="nx-section-alt">{% include "public/_cta.html" %}</div>
-
-<section class="nx-section" id="contact">
-  <div class="container">
-    <div class="row align-items-start g-5">
-      <div class="col-lg-5">
-        <span class="nx-eyebrow nx-eyebrow-blue mb-2">Contact Nexalix</span>
-        <h2>Let’s talk about your workspace</h2>
-        <p class="text-muted">Ask a question, request a demonstration, or tell us which workspace you’re considering. Our team will follow up.</p>
-        <a class="btn btn-outline-primary" href="{% url 'website:contact' %}">More contact options</a>
-      </div>
-      <div class="col-lg-7">
-        <div class="nx-card">
-          {% include "public/_contact_form.html" %}
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+  </section>
+</div>
 {% endblock %}
