@@ -53,6 +53,9 @@ class ReportListView(ReportOrganizationMixin, ListView):
     context_object_name = "reports"
     paginate_by = 20
 
+    def get_queryset(self):
+        return self.report_queryset()
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update({
