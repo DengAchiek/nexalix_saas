@@ -29,7 +29,12 @@ def env_list(name, default=""):
 DEBUG = env_bool("DJANGO_DEBUG", False)
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
+# Keep the project-specific name while also accepting the conventional name
+# used by several Django hosting guides, including Render's.
+SECRET_KEY = (
+    os.environ.get("DJANGO_SECRET_KEY", "").strip()
+    or os.environ.get("SECRET_KEY", "").strip()
+)
 if not SECRET_KEY:
     if DEBUG:
         # Development-only fallback so a fresh checkout runs. Never used when
@@ -39,7 +44,15 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is False.")
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1" if DEBUG else "")
+RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
+if RENDER_EXTERNAL_HOSTNAME:
+    render_origin = f"https://{RENDER_EXTERNAL_HOSTNAME}"
+    if render_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(render_origin)
 if not DEBUG and not DATABASE_URL:
     raise ImproperlyConfigured("DATABASE_URL must point to the managed production PostgreSQL database.")
 if not DEBUG and not ALLOWED_HOSTS:

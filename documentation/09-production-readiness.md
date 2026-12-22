@@ -31,6 +31,11 @@ Generate a secret key with:
 python -c "from django.core.management.utils import get_random_secret_key as key; print(key())"
 ```
 
+`SECRET_KEY` is also accepted for hosting guides that use that conventional
+variable name. On Render, the service's `RENDER_EXTERNAL_HOSTNAME` is added to
+`ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` automatically. Add any custom domain
+to `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS` yourself.
+
 The app assumes TLS terminates at a trusted reverse proxy and reads
 `X-Forwarded-Proto`. Restrict direct access to the app server so clients cannot
 forge that header. `DJANGO_SECURE_SSL_REDIRECT` defaults to `True` in
