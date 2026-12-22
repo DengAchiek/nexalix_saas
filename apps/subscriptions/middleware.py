@@ -1,6 +1,7 @@
 """Gate organization product routes on a live trial or paid subscription."""
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.deprecation import MiddlewareMixin
 
 from apps.organizations.access import organizations_for
 from apps.organizations.models import Organization
@@ -8,7 +9,7 @@ from apps.organizations.models import Organization
 from .services import usable_subscription_for
 
 
-class SubscriptionAccessMiddleware:
+class SubscriptionAccessMiddleware(MiddlewareMixin):
     """Redirect tenant product requests to billing when entitlement has ended."""
 
     def process_view(self, request, view_func, view_args, view_kwargs):
