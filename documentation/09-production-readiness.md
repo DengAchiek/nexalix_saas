@@ -45,10 +45,11 @@ ready for browser preload requirements.
 
 ## Build and release
 
-The included Docker image runs as an unprivileged user. It collects static
-assets at container startup and starts Gunicorn. Run migrations once as a
-release step before starting web workers; do not have every worker migrate at
-startup.
+The included Docker image runs as an unprivileged user. Its entrypoint applies
+migrations, collects static assets, and then starts Gunicorn. This supports the
+current single-instance Render deployment. When scaling to multiple instances,
+move migrations to a platform pre-deploy/release command so only one process
+applies them per release.
 
 ```bash
 docker build -t nexalix-saas .
