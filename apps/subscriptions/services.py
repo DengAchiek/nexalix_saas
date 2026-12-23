@@ -1,7 +1,11 @@
 """Subscription lifecycle operations and plan entitlement checks."""
 from datetime import datetime, timedelta, timezone as datetime_timezone
-from decimal import Decimal
+import base64
+import json
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+from decimal import Decimal
 
 try:
     import stripe
@@ -9,6 +13,7 @@ except ModuleNotFoundError:  # Keep local Django commands usable until requireme
     stripe = None
 
 from django.conf import settings
+from django.core.cache import cache
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -17,7 +22,7 @@ from django.utils import timezone
 
 from apps.audit.services import record_audit_event
 
-from .models import Subscription, SubscriptionHistory, SubscriptionPlan
+from .models import MobileMoneyPayment, Subscription, SubscriptionHistory, SubscriptionPlan
 
 CURRENT_STATUSES = (
     Subscription.Status.PENDING,
@@ -33,12 +38,164 @@ class StripeConfigurationError(Exception):
     """The Stripe integration is not configured for this deployment."""
 
 
+class PayPalConfigurationError(Exception):
+    """PayPal credentials or subscription plan identifiers are incomplete."""
+
+
 def _stripe_client():
     if stripe is None:
         raise StripeConfigurationError("Install the project requirements before enabling Stripe billing.")
     if not settings.STRIPE_SECRET_KEY:
         raise StripeConfigurationError("Stripe checkout is not configured yet. Please contact Nexalix support.")
     return stripe.StripeClient(settings.STRIPE_SECRET_KEY)
+
+
+def _paypal_base_url():
+    if settings.PAYPAL_ENVIRONMENT == "sandbox":
+        return "https://api-m.sandbox.paypal.com"
+    if settings.PAYPAL_ENVIRONMENT == "live":
+        return "https://api-m.paypal.com"
+    raise PayPalConfigurationError("PAYPAL_ENVIRONMENT must be sandbox or live.")
+
+
+def _paypal_http(method, url, *, body=None, headers=None):
+    request = Request(url, data=body, headers=headers or {}, method=method)
+    try:
+        with urlopen(request, timeout=20) as response:
+            raw = response.read()
+    except (HTTPError, URLError, TimeoutError) as error:
+        raise PayPalConfigurationError("PayPal could not complete the request. Try again shortly.") from error
+    try:
+        return json.loads(raw.decode("utf-8")) if raw else {}
+    except (UnicodeDecodeError, ValueError) as error:
+        raise PayPalConfigurationError("PayPal returned an unexpected response.") from error
+
+
+def _paypal_access_token():
+    if not settings.PAYPAL_CLIENT_ID or not settings.PAYPAL_CLIENT_SECRET:
+        raise PayPalConfigurationError("PayPal is not configured for this deployment.")
+    cache_key = "nexalix:paypal:access-token:" + settings.PAYPAL_CLIENT_ID[:80]
+    token = cache.get(cache_key)
+    if token:
+        return token
+    credentials = base64.b64encode(
+        f"{settings.PAYPAL_CLIENT_ID}:{settings.PAYPAL_CLIENT_SECRET}".encode()
+    ).decode("ascii")
+    result = _paypal_http(
+        "POST",
+        _paypal_base_url() + "/v1/oauth2/token",
+        body=urlencode({"grant_type": "client_credentials"}).encode(),
+        headers={"Authorization": f"Basic {credentials}", "Content-Type": "application/x-www-form-urlencoded"},
+    )
+    token = result.get("access_token")
+    if not token:
+        raise PayPalConfigurationError("PayPal did not return an access token.")
+    cache.set(cache_key, token, timeout=max(60, int(result.get("expires_in", 300)) - 60))
+    return token
+
+
+def _paypal_api(method, path, *, payload=None, request_id=None):
+    headers = {"Authorization": f"Bearer {_paypal_access_token()}", "Accept": "application/json"}
+    body = None
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
+        body = json.dumps(payload).encode("utf-8")
+    if request_id:
+        headers["PayPal-Request-Id"] = request_id
+    return _paypal_http(method, _paypal_base_url() + path, body=body, headers=headers)
+
+
+def begin_paypal_subscription_checkout(request, plan, *, actor, organization=None, user=None, return_url=None):
+    """Create a monthly PayPal subscription after trial or for a direct purchase."""
+    if not plan.is_active or plan.slug == "free-trial":
+        raise ValidationError("Choose an active paid subscription plan.")
+    if plan.currency_code != "USD" or not settings.PAYPAL_PLAN_IDS.get(plan.slug):
+        raise PayPalConfigurationError("A PayPal USD plan has not been configured for this tier.")
+    owner, _ = _owner_filter(organization=organization, user=user)
+    if user is not None and plan.slug == "enterprise":
+        raise ValidationError("Enterprise is available to organization workspaces only.")
+    subscription = Subscription.objects.filter(**owner, status__in=CURRENT_STATUSES).select_related("plan").first()
+    if subscription and subscription.status == Subscription.Status.PENDING \
+            and subscription.payment_provider == "paypal" and subscription.paypal_approval_url:
+        if subscription.plan_id == plan.pk:
+            return subscription.paypal_approval_url
+        raise ValidationError("A PayPal checkout is already pending for another plan. Finish or cancel it before changing plans.")
+    expired_trial = bool(
+        subscription
+        and subscription.status == Subscription.Status.TRIALING
+        and subscription.trial_expires_at
+        and subscription.trial_expires_at <= timezone.now()
+    )
+    if subscription and subscription.status != Subscription.Status.PENDING and not expired_trial:
+        raise ValidationError("This workspace already has a subscription. Manage it from the billing page.")
+    if subscription and subscription.payment_provider == "stripe":
+        raise ValidationError("A card checkout is already pending. Finish or cancel it before switching providers.")
+    if subscription and subscription.payment_provider in ("mpesa", "airtel", "mtn") and subscription.mobile_money_payments.filter(
+        status__in=(MobileMoneyPayment.Status.INITIATING, MobileMoneyPayment.Status.PENDING,
+                    MobileMoneyPayment.Status.INITIATION_UNKNOWN)
+    ).exists():
+        raise ValidationError("A mobile-money request is already awaiting a result. Check its status before switching providers.")
+
+    is_new = subscription is None
+    if is_new:
+        subscription = Subscription.objects.create(
+            **owner, plan=plan, status=Subscription.Status.PENDING,
+            billing_cycle=Subscription.BillingCycle.MONTHLY,
+            started_at=timezone.now(), created_by=actor,
+        )
+        _record_history(
+            subscription, SubscriptionHistory.EventType.CREATED, actor=actor,
+            new_plan=plan, new_status=Subscription.Status.PENDING,
+            new_billing_cycle=Subscription.BillingCycle.MONTHLY,
+        )
+
+    return_url = return_url or "/"
+    success_url = request.build_absolute_uri(return_url)
+    success_url += ("&" if "?" in success_url else "?") + urlencode({"checkout": "success", "provider": "paypal"})
+    cancel_url = request.build_absolute_uri(return_url)
+    cancel_url += ("&" if "?" in cancel_url else "?") + urlencode({"checkout": "cancelled", "provider": "paypal"})
+    try:
+        result = _paypal_api("POST", "/v1/billing/subscriptions", payload={
+            "plan_id": settings.PAYPAL_PLAN_IDS[plan.slug],
+            "custom_id": str(subscription.pk),
+            "subscriber": {"email_address": actor.email},
+            "application_context": {
+                "brand_name": "Nexalix",
+                "user_action": "SUBSCRIBE_NOW",
+                "shipping_preference": "NO_SHIPPING",
+                "return_url": success_url,
+                "cancel_url": cancel_url,
+            },
+        }, request_id=f"nexalix-{subscription.pk}-{plan.slug}")
+    except PayPalConfigurationError:
+        if is_new:
+            subscription.delete()
+        raise
+    approval_url = next((link.get("href") for link in result.get("links", [])
+                         if link.get("rel") == "approve"), None)
+    remote_id = result.get("id")
+    if not remote_id or not approval_url:
+        if is_new:
+            subscription.delete()
+        raise PayPalConfigurationError("PayPal did not return a subscription approval link.")
+
+    subscription.plan = plan
+    subscription.status = Subscription.Status.PENDING
+    subscription.billing_cycle = Subscription.BillingCycle.MONTHLY
+    subscription.payment_provider = "paypal"
+    subscription.paypal_subscription_id = remote_id
+    subscription.paypal_approval_url = approval_url
+    subscription.save(update_fields=[
+        "plan", "status", "billing_cycle", "payment_provider",
+        "paypal_subscription_id", "paypal_approval_url", "updated_at",
+    ])
+    if organization is not None:
+        record_audit_event(
+            organization=organization, actor=actor, action="subscription.paypal_checkout_started",
+            resource_type="subscription", resource_id=subscription.pk,
+            summary="PayPal subscription checkout started", metadata={"plan": plan.slug},
+        )
+    return approval_url
 
 
 def _owner_filter(*, organization=None, user=None):
@@ -54,7 +211,7 @@ def _owner_filter(*, organization=None, user=None):
 
 
 def begin_paid_subscription_checkout(request, plan, *, actor, organization=None, user=None, return_url=None):
-    """Create a Stripe Checkout session for a monthly plan and first-time trial."""
+    """Create a card checkout. Trials are started separately without payment data."""
     if not plan.is_active or plan.slug == "free-trial":
         raise ValidationError("Choose an active paid subscription plan.")
     if plan.monthly_price is None or not plan.currency_code:
@@ -69,8 +226,21 @@ def begin_paid_subscription_checkout(request, plan, *, actor, organization=None,
     ).select_related("plan").first()
     is_new = subscription is None
 
-    if subscription and subscription.status != Subscription.Status.PENDING:
+    expired_trial = bool(
+        subscription
+        and subscription.status == Subscription.Status.TRIALING
+        and subscription.trial_expires_at
+        and subscription.trial_expires_at <= timezone.now()
+    )
+    if subscription and subscription.status != Subscription.Status.PENDING and not expired_trial:
         raise ValidationError("This workspace already has a subscription. Manage it from the billing portal.")
+    if subscription and subscription.payment_provider == "paypal":
+        raise ValidationError("A PayPal checkout is already pending. Finish it before switching providers.")
+    if subscription and subscription.payment_provider in ("mpesa", "airtel", "mtn") and subscription.mobile_money_payments.filter(
+        status__in=(MobileMoneyPayment.Status.INITIATING, MobileMoneyPayment.Status.PENDING,
+                    MobileMoneyPayment.Status.INITIATION_UNKNOWN)
+    ).exists():
+        raise ValidationError("A mobile-money request is already awaiting a result. Check its status before switching providers.")
     if subscription and subscription.stripe_subscription_id:
         raise ValidationError("Stripe is still confirming this subscription. Refresh this page shortly.")
     if subscription and subscription.stripe_checkout_session_id:
@@ -91,15 +261,13 @@ def begin_paid_subscription_checkout(request, plan, *, actor, organization=None,
         subscription.ended_at = timezone.now()
         subscription.save(update_fields=["status", "ended_at", "updated_at"])
         subscription = None
+        is_new = True
 
     if subscription is not None and subscription.plan_id != plan.pk:
         subscription.plan = plan
         subscription.save(update_fields=["plan", "updated_at"])
 
     if subscription is None:
-        had_previous_subscription = Subscription.objects.filter(**owner).filter(
-            Q(trial_started_at__isnull=False) | Q(stripe_subscription_id__isnull=False)
-        ).exists()
         subscription = Subscription.objects.create(
             **owner,
             plan=plan,
@@ -115,15 +283,6 @@ def begin_paid_subscription_checkout(request, plan, *, actor, organization=None,
             new_plan=plan,
             new_status=Subscription.Status.PENDING,
             new_billing_cycle=Subscription.BillingCycle.MONTHLY,
-        )
-        trial_days = 0 if had_previous_subscription else settings.SUBSCRIPTION_TRIAL_DAYS
-    else:
-        had_previous_subscription = Subscription.objects.filter(**owner).exclude(pk=subscription.pk).filter(
-            Q(trial_started_at__isnull=False) | Q(stripe_subscription_id__isnull=False)
-        ).exists()
-        trial_days = (
-            0 if had_previous_subscription or subscription.trial_started_at or subscription.stripe_subscription_id
-            else settings.SUBSCRIPTION_TRIAL_DAYS
         )
 
     return_url = return_url or "/"
@@ -153,12 +312,6 @@ def begin_paid_subscription_checkout(request, plan, *, actor, organization=None,
         "success_url": success_url,
         "cancel_url": cancel_url,
     }
-    if trial_days:
-        params["subscription_data"].update({
-            "trial_period_days": trial_days,
-            "trial_settings": {"end_behavior": {"missing_payment_method": "cancel"}},
-        })
-
     try:
         session = client.v1.checkout.sessions.create(params)
     except stripe.StripeError as error:
@@ -170,9 +323,15 @@ def begin_paid_subscription_checkout(request, plan, *, actor, organization=None,
             subscription.delete()
         raise ValidationError("Stripe did not return a checkout link. Please try again.")
 
+    subscription.status = Subscription.Status.PENDING
+    subscription.billing_cycle = Subscription.BillingCycle.MONTHLY
+    subscription.payment_provider = "stripe"
     subscription.stripe_checkout_session_id = session.id
     subscription.stripe_checkout_url = session.url
-    subscription.save(update_fields=["stripe_checkout_session_id", "stripe_checkout_url", "updated_at"])
+    subscription.save(update_fields=[
+        "status", "billing_cycle", "payment_provider",
+        "stripe_checkout_session_id", "stripe_checkout_url", "updated_at",
+    ])
     if organization is not None and is_new:
         record_audit_event(
             organization=organization,
@@ -181,7 +340,7 @@ def begin_paid_subscription_checkout(request, plan, *, actor, organization=None,
             resource_type="subscription",
             resource_id=subscription.pk,
             summary="Subscription checkout started",
-            metadata={"plan": plan.slug, "trial_days": trial_days},
+            metadata={"plan": plan.slug, "payment_method": "card"},
         )
     return session.url
 
@@ -231,18 +390,21 @@ def synchronize_stripe_subscription(remote_subscription, event_created=None):
 
     previous_status = subscription.status
     subscription.status = new_status
+    subscription.payment_provider = "stripe"
     subscription.stripe_subscription_id = stripe_id
     customer = getattr(remote_subscription, "customer", None)
     subscription.stripe_customer_id = getattr(customer, "id", customer) or subscription.stripe_customer_id
     subscription.current_period_starts_at = period_start
     subscription.current_period_ends_at = period_end
-    subscription.trial_started_at = trial_start
-    subscription.trial_expires_at = trial_end
+    if trial_start is not None:
+        subscription.trial_started_at = trial_start
+    if trial_end is not None:
+        subscription.trial_expires_at = trial_end
     subscription.stripe_last_event_at = event_at or subscription.stripe_last_event_at
     if new_status in (Subscription.Status.CANCELED, Subscription.Status.EXPIRED):
         subscription.ended_at = timezone.now()
     subscription.save(update_fields=[
-        "status", "stripe_subscription_id", "stripe_customer_id",
+        "status", "payment_provider", "stripe_subscription_id", "stripe_customer_id",
         "current_period_starts_at", "current_period_ends_at",
         "trial_started_at", "trial_expires_at", "stripe_last_event_at",
         "ended_at", "updated_at",
@@ -292,6 +454,60 @@ def _record_history(subscription, event_type, actor=None, **values):
         actor=actor,
         **values,
     )
+
+
+@transaction.atomic
+def start_trial_subscription(plan, *, actor, organization=None, user=None):
+    """Start one workspace trial without asking for payment information."""
+    owner, _ = _owner_filter(organization=organization, user=user)
+    if not plan.is_active or plan.slug == "free-trial":
+        raise ValidationError("Choose an active paid plan for your free trial.")
+    if plan.monthly_price is None or not plan.currency_code:
+        raise ValidationError("That plan is not configured for paid billing yet.")
+    if user is not None and plan.slug == "enterprise":
+        raise ValidationError("Enterprise is available to organization workspaces only.")
+    if Subscription.objects.filter(**owner, status__in=CURRENT_STATUSES).exists():
+        raise ValidationError("This workspace already has a current subscription.")
+    if Subscription.objects.filter(**owner).filter(
+        Q(trial_started_at__isnull=False)
+        | Q(stripe_subscription_id__isnull=False)
+        | Q(paypal_subscription_id__isnull=False)
+        | Q(mobile_money_payments__status=MobileMoneyPayment.Status.PAID)
+    ).exists():
+        raise ValidationError("This workspace has already used its free trial.")
+
+    now = timezone.now()
+    trial_days = settings.SUBSCRIPTION_TRIAL_DAYS
+    subscription = Subscription.objects.create(
+        **owner,
+        plan=plan,
+        status=Subscription.Status.TRIALING,
+        billing_cycle=Subscription.BillingCycle.TRIAL,
+        started_at=now,
+        trial_started_at=now,
+        trial_expires_at=now + timedelta(days=trial_days),
+        created_by=actor,
+    )
+    _record_history(
+        subscription,
+        SubscriptionHistory.EventType.CREATED,
+        actor=actor,
+        new_plan=plan,
+        new_status=Subscription.Status.TRIALING,
+        new_billing_cycle=Subscription.BillingCycle.TRIAL,
+        metadata={"payment_details_collected": False, "trial_days": trial_days},
+    )
+    if organization is not None:
+        record_audit_event(
+            organization=organization,
+            actor=actor,
+            action="subscription.trial_started",
+            resource_type="subscription",
+            resource_id=subscription.pk,
+            summary="No-cost subscription trial started",
+            metadata={"plan": plan.slug, "trial_days": trial_days},
+        )
+    return subscription
 
 
 @transaction.atomic

@@ -106,6 +106,10 @@ class Subscription(models.Model):
     stripe_checkout_session_id = models.CharField(max_length=255, blank=True, null=True)
     stripe_checkout_url = models.URLField(max_length=500, blank=True)
     stripe_last_event_at = models.DateTimeField(blank=True, null=True)
+    payment_provider = models.CharField(max_length=16, blank=True)
+    paypal_subscription_id = models.CharField(max_length=255, blank=True, null=True)
+    paypal_approval_url = models.URLField(max_length=500, blank=True)
+    paypal_last_event_at = models.DateTimeField(blank=True, null=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -141,6 +145,11 @@ class Subscription(models.Model):
                 condition=Q(stripe_subscription_id__isnull=False),
                 name="uniq_stripe_subscription_id",
             ),
+            models.UniqueConstraint(
+                fields=["paypal_subscription_id"],
+                condition=Q(paypal_subscription_id__isnull=False),
+                name="uniq_paypal_subscription_id",
+            ),
             models.CheckConstraint(
                 condition=(Q(pending_plan__isnull=True, pending_billing_cycle="")
                            | Q(pending_plan__isnull=False, pending_billing_cycle__in=["monthly", "annual"])),
@@ -155,6 +164,95 @@ class Subscription(models.Model):
     def __str__(self):
         owner = self.organization or self.user or "Unknown account"
         return f"{owner} — {self.plan} ({self.get_status_display()})"
+
+
+class MobileMoneyPayment(models.Model):
+    """One customer-approved mobile-wallet collection for one plan month."""
+
+    class Provider(models.TextChoices):
+        MPESA = "mpesa", "M-Pesa"
+        AIRTEL = "airtel", "Airtel Money"
+        MTN = "mtn", "MTN MoMo"
+
+    class Status(models.TextChoices):
+        QUOTED = "quoted", "Awaiting customer confirmation"
+        INITIATING = "initiating", "Sending payment request"
+        PENDING = "pending", "Waiting for wallet approval"
+        INITIATION_UNKNOWN = "init_unknown", "Payment request needs reconciliation"
+        PAID = "paid", "Paid"
+        FAILED = "failed", "Failed"
+        EXPIRED = "expired", "Expired"
+
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    organization = models.ForeignKey(
+        "organizations.Organization",
+        on_delete=models.CASCADE,
+        related_name="mobile_money_payments",
+        blank=True,
+        null=True,
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="mobile_money_payments",
+        blank=True,
+        null=True,
+    )
+    subscription = models.ForeignKey(
+        Subscription,
+        on_delete=models.SET_NULL,
+        related_name="mobile_money_payments",
+        blank=True,
+        null=True,
+    )
+    plan = models.ForeignKey(SubscriptionPlan, on_delete=models.PROTECT)
+    provider = models.CharField(max_length=12, choices=Provider.choices)
+    country_code = models.CharField(max_length=2)
+    currency_code = models.CharField(max_length=3)
+    amount = models.DecimalField(max_digits=16, decimal_places=0)
+    usd_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    exchange_rate = models.DecimalField(max_digits=20, decimal_places=10)
+    exchange_rate_as_of = models.DateTimeField()
+    phone_number = models.CharField(max_length=20, blank=True)
+    phone_last_four = models.CharField(max_length=4)
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.QUOTED)
+    provider_reference = models.CharField(max_length=255, blank=True, null=True)
+    provider_receipt = models.CharField(max_length=255, blank=True)
+    failure_reason = models.CharField(max_length=255, blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="mobile_money_payments_created",
+        blank=True,
+        null=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    completed_at = models.DateTimeField(blank=True, null=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    Q(organization__isnull=False, user__isnull=True)
+                    | Q(organization__isnull=True, user__isnull=False)
+                ),
+                name="mobile_money_payment_has_single_owner",
+            ),
+            models.UniqueConstraint(
+                fields=["provider", "provider_reference"],
+                condition=Q(provider_reference__isnull=False),
+                name="uniq_mobile_money_provider_reference",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["status", "created_at"], name="mobile_payment_status_idx"),
+        ]
+
+    def __str__(self):
+        owner = self.organization or self.user or "Unknown account"
+        return f"{owner} — {self.provider} {self.currency_code} {self.amount} ({self.status})"
 
 
 class SubscriptionHistory(models.Model):

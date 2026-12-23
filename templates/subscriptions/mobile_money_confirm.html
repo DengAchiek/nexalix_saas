@@ -1,0 +1,37 @@
+{% extends "base/app.html" %}
+{% block title %}Review mobile payment | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}{% if organization %}theme-business{% endif %}{% endblock %}
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1>Review mobile-money payment</h1>
+    <p class="text-muted mb-0 mt-1">This sends a one-time request. Your wallet must approve it before Nexalix activates the paid month.</p>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width: 680px">
+  <div class="card-body p-4">
+    <dl class="row mb-4">
+      <dt class="col-sm-5">Plan</dt><dd class="col-sm-7">{{ payment.plan.name }}</dd>
+      <dt class="col-sm-5">Monthly plan price</dt><dd class="col-sm-7">USD {{ payment.usd_amount }}</dd>
+      <dt class="col-sm-5">Wallet charge</dt><dd class="col-sm-7"><strong>{{ payment.currency_code }} {{ payment.amount }}</strong></dd>
+      <dt class="col-sm-5">Country and provider</dt><dd class="col-sm-7">{{ market.name }} · {{ payment.get_provider_display }}</dd>
+      <dt class="col-sm-5">Wallet number</dt><dd class="col-sm-7">•••• {{ payment.phone_last_four }}</dd>
+      <dt class="col-sm-5">Exchange rate</dt>
+      <dd class="col-sm-7">1 USD = {{ payment.exchange_rate }} {{ payment.currency_code }} (published {{ payment.exchange_rate_as_of|date:"j M Y, H:i" }} UTC)</dd>
+    </dl>
+    <p class="small text-muted">The local charge is rounded to the nearest whole currency unit. Each mobile-money renewal is a separate request that you approve on your phone.</p>
+    {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "components/_form_field.html" with field=form.confirm %}
+      <button type="submit" class="btn btn-primary">Send {{ payment.currency_code }} {{ payment.amount }} payment request</button>
+      {% if organization %}
+        <a class="btn btn-outline-secondary" href="{% url 'subscriptions:current' organization.pk %}">Cancel</a>
+      {% else %}
+        <a class="btn btn-outline-secondary" href="{% url 'subscriptions:personal' %}">Cancel</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}

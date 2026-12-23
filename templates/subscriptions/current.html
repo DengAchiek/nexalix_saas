@@ -17,7 +17,7 @@
 {% if request.GET.checkout == "cancelled" %}
   <div class="alert alert-secondary" role="status">Checkout was cancelled. Your workspace stays locked until you complete a trial or subscription.</div>
 {% elif request.GET.checkout == "success" %}
-  <div class="alert alert-info" role="status">Stripe received your checkout. Subscription access will open once Stripe confirms it; refresh this page in a moment if the status is still pending.</div>
+  <div class="alert alert-info" role="status">Your payment provider is confirming the subscription. Access opens after confirmation. Refresh this page if the status is still pending.</div>
 {% endif %}
 
 <div class="row g-4">
@@ -39,12 +39,18 @@
             {% endif %}
           </div>
           {% if subscription.status == "pending" %}
-            <div class="alert alert-info mt-3" role="status">Waiting for Stripe to confirm your checkout. The dashboard remains locked until confirmation.</div>
+            <div class="alert alert-info mt-3" role="status">Waiting for your payment provider to confirm checkout. Workspace access remains locked until confirmation.</div>
             {% if subscription.stripe_checkout_url %}
-              <a class="btn btn-primary" href="{{ subscription.stripe_checkout_url }}">Continue Stripe checkout</a>
+              <a class="btn btn-primary" href="{{ subscription.stripe_checkout_url }}">Continue card checkout</a>
+            {% elif subscription.paypal_approval_url %}
+              <a class="btn btn-primary" href="{{ subscription.paypal_approval_url }}">Continue with PayPal</a>
+            {% elif mobile_money_payment %}
+              <a class="btn btn-primary" href="{% if organization %}{% url 'subscriptions:mobile_money_result' organization.pk mobile_money_payment.pk %}{% else %}{% url 'subscriptions:mobile_money_result_personal' mobile_money_payment.pk %}{% endif %}">View mobile-money payment</a>
             {% endif %}
+          {% elif subscription.status == "trialing" and trial_expired %}
+            <div class="alert alert-warning mt-3" role="status">Your free trial has ended. Select a plan and payment method to restore workspace access.</div>
           {% elif subscription.status == "trialing" %}
-            <div class="alert alert-success mt-3" role="status">Your dashboard is available during the 10-day trial. Stripe will bill the selected monthly plan when the trial ends.</div>
+            <div class="alert alert-success mt-3" role="status">Your dashboard is available during the 10-day trial. No payment details were needed. Choose a payment method after the trial ends to keep your subscription active.</div>
           {% elif subscription.status == "past_due" %}
             <div class="alert alert-warning mt-3" role="status">Your payment needs attention. Update billing details to restore dashboard access.</div>
           {% endif %}
@@ -56,6 +62,9 @@
               {% csrf_token %}
               <button type="submit" class="btn btn-outline-primary">Manage billing in Stripe</button>
             </form>
+          {% endif %}
+          {% if can_manage_subscription and subscription.payment_provider == "paypal" %}
+            <a class="btn btn-outline-primary mt-3" href="https://www.paypal.com/myaccount/autopay/" target="_blank" rel="noopener">Manage automatic payments in PayPal</a>
           {% endif %}
           {% if subscription.plan.features %}
             <hr>
@@ -74,18 +83,49 @@
       </div>
     </section>
 
-    {% if can_manage_subscription and not has_current_subscription %}
+    {% if can_manage_subscription and billing_needs_payment and not can_start_trial %}
       <section class="card border-0 shadow-sm mb-4">
         <div class="card-body p-4">
-          <h2 class="h5">Choose your plan</h2>
-          <p class="small text-muted">Your first subscription includes a 10-day trial. Add a payment method in Stripe Checkout; the monthly plan starts automatically after the trial.</p>
-          <form method="post" action="{{ start_url }}" novalidate>
-            {% csrf_token %}
-            {% for error in start_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
-            {% include "components/_form_field.html" with field=start_form.plan %}
-            {% include "components/_form_field.html" with field=start_form.billing_cycle %}
-            <button type="submit" class="btn btn-primary">Start 10-day trial</button>
-          </form>
+          <h2 class="h5">Continue with a paid subscription</h2>
+          {% if trial_expired %}
+            <p class="small text-muted">Your 10-day trial ended. Choose a payment method to restore workspace access.</p>
+          {% elif subscription.status == "active" %}
+            <p class="small text-muted">Your paid month has ended. Choose a payment method to renew.</p>
+          {% else %}
+            <p class="small text-muted">Choose a payment method to activate or renew your monthly plan.</p>
+          {% endif %}
+          {% if subscription.status == "active" or subscription.status == "past_due" %}
+            <p class="small text-muted">Manage the existing card or PayPal subscription above, or renew with a wallet payment below.</p>
+          {% else %}
+            {% include "subscriptions/_checkout_form.html" %}
+          {% endif %}
+          <hr>
+          <h3 class="h6">Pay with mobile money</h3>
+          <p class="small text-muted">We convert your USD plan price using the latest published daily rate. You review the local amount before we send a one-time approval prompt to your phone. Wallet renewals require a new approval each month.</p>
+          {% include "subscriptions/_mobile_money_form.html" %}
+        </div>
+      </section>
+    {% elif can_manage_subscription and not has_current_subscription %}
+      <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+          {% if can_start_trial %}
+            <h2 class="h5">Choose your plan</h2>
+            <p class="small text-muted">Start with 10 days of full access. No card or payment details are required during the trial.</p>
+            <form method="post" action="{{ start_url }}" novalidate>
+              {% csrf_token %}
+              {% for error in start_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+              {% include "components/_form_field.html" with field=start_form.plan %}
+              <button type="submit" class="btn btn-primary">Start free 10-day trial</button>
+            </form>
+          {% else %}
+            <h2 class="h5">Choose a subscription</h2>
+            <p class="small text-muted">This workspace has already used its free trial. Select a plan and payment method to continue.</p>
+            {% include "subscriptions/_checkout_form.html" %}
+            <hr>
+            <h3 class="h6">Pay with mobile money</h3>
+            <p class="small text-muted">We convert your USD plan price using the latest published daily rate. You review the local amount before we send a one-time approval prompt to your phone. Wallet renewals require a new approval each month.</p>
+            {% include "subscriptions/_mobile_money_form.html" %}
+          {% endif %}
         </div>
       </section>
     {% endif %}
@@ -104,7 +144,7 @@
         {% empty %}
           <p class="text-muted mb-0">No active plans are configured.</p>
         {% endfor %}
-        <p class="small text-muted mt-3 mb-0">All plans include a 10-day trial for first-time subscriptions. Enterprise is available for organization workspaces.</p>
+        <p class="small text-muted mt-3 mb-0">Eligible workspaces can start one 10-day trial without payment details. Enterprise is available for organization workspaces.</p>
       </div>
     </section>
   </div>

@@ -220,7 +220,52 @@ if EMAIL_USE_TLS and EMAIL_USE_SSL:
 # ---------------------------------------------------------------------------
 STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "").strip()
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "").strip()
+PAYPAL_CLIENT_ID = os.environ.get("PAYPAL_CLIENT_ID", "").strip()
+PAYPAL_CLIENT_SECRET = os.environ.get("PAYPAL_CLIENT_SECRET", "").strip()
+PAYPAL_WEBHOOK_ID = os.environ.get("PAYPAL_WEBHOOK_ID", "").strip()
+PAYPAL_ENVIRONMENT = os.environ.get("PAYPAL_ENVIRONMENT", "sandbox").strip().lower()
+PAYPAL_PLAN_IDS = {
+    "starter": os.environ.get("PAYPAL_PLAN_ID_STARTER_USD", "").strip(),
+    "professional": os.environ.get("PAYPAL_PLAN_ID_PROFESSIONAL_USD", "").strip(),
+    "business": os.environ.get("PAYPAL_PLAN_ID_BUSINESS_USD", "").strip(),
+    "enterprise": os.environ.get("PAYPAL_PLAN_ID_ENTERPRISE_USD", "").strip(),
+}
 SUBSCRIPTION_TRIAL_DAYS = 10
+
+# Mobile-money collection settings. Credentials are configured per merchant
+# market in the deployment environment, never in source control.
+EXCHANGE_RATE_API_KEY = os.environ.get("EXCHANGE_RATE_API_KEY", "").strip()
+MPESA_ENVIRONMENT = os.environ.get("MPESA_ENVIRONMENT", "sandbox").strip().lower()
+MPESA_CONSUMER_KEY = os.environ.get("MPESA_CONSUMER_KEY", "").strip()
+MPESA_CONSUMER_SECRET = os.environ.get("MPESA_CONSUMER_SECRET", "").strip()
+MPESA_SHORTCODE = os.environ.get("MPESA_SHORTCODE", "").strip()
+MPESA_PASSKEY = os.environ.get("MPESA_PASSKEY", "").strip()
+MPESA_TRANSACTION_TYPE = os.environ.get("MPESA_TRANSACTION_TYPE", "CustomerPayBillOnline").strip()
+MOBILE_MONEY_CALLBACK_BASE_URL = os.environ.get("MOBILE_MONEY_CALLBACK_BASE_URL", "").strip().rstrip("/")
+AIRTEL_ENVIRONMENT = os.environ.get("AIRTEL_ENVIRONMENT", "sandbox").strip().lower()
+AIRTEL_CREDENTIALS = {
+    country: {
+        "client_id": os.environ.get(f"AIRTEL_CLIENT_ID_{country}", "").strip(),
+        "client_secret": os.environ.get(f"AIRTEL_CLIENT_SECRET_{country}", "").strip(),
+    }
+    for country in ("KE", "UG", "RW")
+}
+MTN_MOMO_BASE_URL = os.environ.get(
+    "MTN_MOMO_BASE_URL", "https://momoapi.momo.africa"
+).strip().rstrip("/")
+MTN_MOMO_CREDENTIALS = {
+    country: {
+        "subscription_key": os.environ.get(f"MTN_MOMO_COLLECTION_KEY_{country}", "").strip(),
+        "api_user": os.environ.get(f"MTN_MOMO_API_USER_{country}", "").strip(),
+        "api_key": os.environ.get(f"MTN_MOMO_API_KEY_{country}", "").strip(),
+    }
+    for country in ("UG", "RW", "SS")
+}
+MTN_MOMO_TARGET_ENVIRONMENTS = {
+    "UG": "mtnuganda",
+    "RW": "mtnrwanda",
+    "SS": "mtnsouthsudan",
+}
 
 # ---------------------------------------------------------------------------
 # Security

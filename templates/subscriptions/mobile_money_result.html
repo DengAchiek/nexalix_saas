@@ -1,0 +1,45 @@
+{% extends "base/app.html" %}
+{% block title %}Mobile payment | {{ nexalix.COMPANY_NAME }}{% endblock %}
+{% block body_class %}{% if organization %}theme-business{% endif %}{% endblock %}
+{% block content %}
+<div class="nx-page-header">
+  <div>
+    <h1>Mobile-money payment</h1>
+    <p class="text-muted mb-0 mt-1">{{ payment.plan.name }} · {{ payment.get_provider_display }}</p>
+  </div>
+</div>
+
+<section class="card border-0 shadow-sm" style="max-width: 680px">
+  <div class="card-body p-4">
+    <p class="mb-2"><strong>{{ payment.currency_code }} {{ payment.amount }}</strong> · {{ market.name }} · wallet ending {{ payment.phone_last_four }}</p>
+    {% if payment.status == "paid" %}
+      <div class="alert alert-success" role="status">Payment confirmed. Your monthly subscription is active until {{ payment.subscription.current_period_ends_at|date:"j M Y" }}.</div>
+      {% if payment.provider_receipt %}<p class="small text-muted">Provider receipt: {{ payment.provider_receipt }}</p>{% endif %}
+    {% elif payment.status == "failed" %}
+      <div class="alert alert-danger" role="alert">The wallet provider did not complete this payment. {% if payment.failure_reason %}{{ payment.failure_reason }}{% endif %} You can start another request from the subscription page.</div>
+    {% elif payment.status == "init_unknown" or payment.status == "initiating" %}
+      <div class="alert alert-warning" role="status">We have not confirmed whether the provider accepted this request. Check its status before starting another payment; do not send a duplicate request.</div>
+      {% if payment.provider != "mpesa" or payment.provider_reference %}
+        <form method="post" action="{% if organization %}{% url 'subscriptions:mobile_money_check' organization.pk payment.pk %}{% else %}{% url 'subscriptions:mobile_money_check_personal' payment.pk %}{% endif %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary">Check payment status</button>
+        </form>
+      {% endif %}
+    {% elif payment.status == "quoted" %}
+      <div class="alert alert-secondary" role="status">This quote has not been sent to your wallet. Confirm it from the review page.</div>
+      {% if organization %}<a class="btn btn-primary" href="{% url 'subscriptions:mobile_money_confirm' organization.pk payment.pk %}">Review and send request</a>{% else %}<a class="btn btn-primary" href="{% url 'subscriptions:mobile_money_confirm_personal' payment.pk %}">Review and send request</a>{% endif %}
+    {% elif payment.status == "expired" %}
+      <div class="alert alert-secondary" role="status">This payment quote expired. Return to the subscription page to request a fresh exchange-rate quote.</div>
+    {% else %}
+      <div class="alert alert-info" role="status">A payment request was sent to your wallet. Approve it on your phone, then check the status here.</div>
+      <form method="post" action="{% if organization %}{% url 'subscriptions:mobile_money_check' organization.pk payment.pk %}{% else %}{% url 'subscriptions:mobile_money_check_personal' payment.pk %}{% endif %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Check payment status</button>
+      </form>
+    {% endif %}
+    <div class="mt-3">
+      {% if organization %}<a class="btn btn-outline-secondary" href="{% url 'subscriptions:current' organization.pk %}">Back to subscription</a>{% else %}<a class="btn btn-outline-secondary" href="{% url 'subscriptions:personal' %}">Back to subscription</a>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

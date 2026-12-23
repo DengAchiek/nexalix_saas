@@ -1,0 +1,9 @@
+<form method="post" action="{{ mobile_money_quote_url }}" novalidate>
+  {% csrf_token %}
+  {% for error in mobile_money_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endfor %}
+  {% include "components/_form_field.html" with field=mobile_money_form.plan %}
+  {% include "components/_form_field.html" with field=mobile_money_form.country_code %}
+  {% include "components/_form_field.html" with field=mobile_money_form.provider %}
+  {% include "components/_form_field.html" with field=mobile_money_form.phone_number %}
+  <button type="submit" class="btn btn-outline-primary">Review mobile-money amount</button>
+</form>

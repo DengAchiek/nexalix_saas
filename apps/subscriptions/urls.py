@@ -16,11 +16,42 @@ urlpatterns = [
         name="start_personal",
     ),
     path(
+        "personal-subscription/checkout/",
+        views.PersonalPaidCheckoutView.as_view(),
+        name="checkout_personal",
+    ),
+    path(
+        "personal-subscription/mobile-money/quote/",
+        views.PersonalMobileMoneyQuoteView.as_view(),
+        name="mobile_money_quote_personal",
+    ),
+    path(
+        "personal-subscription/mobile-money/<uuid:payment_id>/confirm/",
+        views.PersonalMobileMoneyConfirmView.as_view(),
+        name="mobile_money_confirm_personal",
+    ),
+    path(
+        "personal-subscription/mobile-money/<uuid:payment_id>/",
+        views.PersonalMobileMoneyResultView.as_view(),
+        name="mobile_money_result_personal",
+    ),
+    path(
+        "personal-subscription/mobile-money/<uuid:payment_id>/check/",
+        views.MobileMoneyPaymentCheckView.as_view(),
+        name="mobile_money_check_personal",
+    ),
+    path(
         "personal-subscription/portal/",
         views.PersonalBillingPortalView.as_view(),
         name="portal_personal",
     ),
     path("billing/stripe/webhook/", views.stripe_webhook, name="stripe_webhook"),
+    path("billing/paypal/webhook/", views.paypal_webhook, name="paypal_webhook"),
+    path(
+        "billing/mobile-money/<str:provider>/callback/",
+        views.mobile_money_provider_callback,
+        name="mobile_money_provider_callback",
+    ),
     path(
         "organizations/<uuid:organization_id>/subscription/",
         views.CurrentSubscriptionView.as_view(),
@@ -30,6 +61,31 @@ urlpatterns = [
         "organizations/<uuid:organization_id>/subscription/start/",
         views.StartSubscriptionView.as_view(),
         name="start",
+    ),
+    path(
+        "organizations/<uuid:organization_id>/subscription/checkout/",
+        views.PaidCheckoutView.as_view(),
+        name="checkout",
+    ),
+    path(
+        "organizations/<uuid:organization_id>/subscription/mobile-money/quote/",
+        views.MobileMoneyQuoteView.as_view(),
+        name="mobile_money_quote",
+    ),
+    path(
+        "organizations/<uuid:organization_id>/subscription/mobile-money/<uuid:payment_id>/confirm/",
+        views.MobileMoneyConfirmView.as_view(),
+        name="mobile_money_confirm",
+    ),
+    path(
+        "organizations/<uuid:organization_id>/subscription/mobile-money/<uuid:payment_id>/",
+        views.MobileMoneyResultView.as_view(),
+        name="mobile_money_result",
+    ),
+    path(
+        "organizations/<uuid:organization_id>/subscription/mobile-money/<uuid:payment_id>/check/",
+        views.MobileMoneyPaymentCheckView.as_view(),
+        name="mobile_money_check",
     ),
     path(
         "organizations/<uuid:organization_id>/subscription/portal/",
